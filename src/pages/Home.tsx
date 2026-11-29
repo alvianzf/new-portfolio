@@ -7,6 +7,7 @@ import alvian from '../assets/potraits.png';
 import { skills, categories } from "../data";
 import Card from "../components/ui/Card";
 import Reveal from "../components/ui/Reveal";
+import WorkMap from "../components/WorkMap";
 import SEO from '../components/SEO';
 
 // data.ts mixes FontAwesome icon definitions and lucide components
@@ -198,9 +199,12 @@ export default function Home() {
             <Typography variant="h4" component="h2" sx={{ fontSize: { xs: '1.5rem', md: '1.75rem' }, fontWeight: 700, color: 'text.primary', mb: 3 }}>
               About Me
             </Typography>
-            <Typography sx={{ fontSize: '1.0625rem', color: 'text.secondary', lineHeight: 1.8 }}>
+            <Typography sx={{ fontSize: '1.0625rem', color: 'text.secondary', lineHeight: 1.8, mb: 3 }}>
               Hi, I'm Ary! I'm a tech geek at heart who loves bringing people together. I spend my days building full-stack systems and—my favorite part—mentoring the next generation of engineers. I'm really passionate about bridging the gap between talent in Southeast Asia and opportunities in Europe. When I'm not deep in code, I'm usually coaching teams, helping someone pivot their career, or just geeking out on how to make Agile actually work.
             </Typography>
+            <Card>
+              <WorkMap height={260} />
+            </Card>
           </Reveal>
         </Box>
       </Container>

@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import Card from '../components/ui/Card';
 import Reveal from '../components/ui/Reveal';
+import WorkMap from '../components/WorkMap';
 import { Briefcase, Code, Terminal, Copy, Check } from 'lucide-react';
 import SEO from '../components/SEO';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -112,6 +113,19 @@ export default function Experience() {
             </Typography>
           </Box>
         </motion.div>
+      </Container>
+
+      {/* Where I've worked — hover a pin for company + years */}
+      <Container maxWidth="md" sx={{ pb: { xs: 6, md: 8 } }}>
+        <Reveal>
+          <Card>
+            <Typography sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5 }}>Where I've Worked</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
+              Hover a pin to see the company and years.
+            </Typography>
+            <WorkMap interactive height={320} />
+          </Card>
+        </Reveal>
       </Container>
 
       {/* Tabs — plain underlined text */}
