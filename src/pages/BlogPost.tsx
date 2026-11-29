@@ -15,16 +15,9 @@ import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
 import { alpha } from '@mui/material/styles';
 import SEO from '../components/SEO';
-import { BLOGGER_API_KEY, BLOG_ID } from '../blogConfig';
+import { fetchAllPosts, fetchPostById, type BlogPostSummary } from '../lib/blogApi';
 
-interface BlogPost {
-  id: string;
-  title: string;
-  content: string;
-  published: string;
-  updated: string;
-  url: string;
-}
+type BlogPost = BlogPostSummary;
 
 export default function BlogPost() {
   const { postId } = useParams<{ postId: string }>();
@@ -34,35 +27,41 @@ export default function BlogPost() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const url = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${BLOGGER_API_KEY}&maxResults=500`;
+    if (!postId) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
 
-        const response = await fetch(url);
-        if (!response.ok) throw new Error('Failed to fetch posts');
-
-        const data = await response.json();
-        const allPosts = data.items || [];
-
-        // Find the current post
-        const currentPost = allPosts.find((p: BlogPost) => p.id === postId);
-        if (!currentPost) {
-          setError('Post not found');
-          return;
-        }
-
+    // Fetch just this one post directly — not the entire blog — so viewing
+    // a single post doesn't depend on downloading every post's full content.
+    fetchPostById(postId)
+      .then((currentPost) => {
+        if (cancelled) return;
         setPost(currentPost);
-        // Get other posts (exclude current)
-        setOtherPosts(allPosts.filter((p: BlogPost) => p.id !== postId).slice(0, 6));
-      } catch (err) {
-        console.error('Error fetching post:', err);
-        setError('Failed to load blog post. Please try again later.');
-      } finally {
         setLoading(false);
-      }
-    };
+      })
+      .catch((err) => {
+        console.error('Error fetching post:', err);
+        if (!cancelled) {
+          setError('Failed to load blog post. Please try again later.');
+          setLoading(false);
+        }
+      });
 
-    fetchPosts();
+    // The "Other Posts" sidebar isn't needed to show the post itself, so it
+    // loads separately (from the shared cache, instant if /blog was already
+    // visited) without blocking the main content.
+    fetchAllPosts()
+      .then((allPosts) => {
+        if (!cancelled) setOtherPosts(allPosts.filter((p) => p.id !== postId).slice(0, 6));
+      })
+      .catch(() => {
+        /* sidebar is non-essential — fail silently */
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [postId]);
 
   // Calculate read time

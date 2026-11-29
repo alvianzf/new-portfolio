@@ -15,14 +15,9 @@ import Chip from '@mui/material/Chip';
 import Skeleton from '@mui/material/Skeleton';
 import { alpha } from '@mui/material/styles';
 import SEO from '../components/SEO';
-import { BLOGGER_API_KEY, BLOG_ID } from '../blogConfig';
+import { fetchAllPosts, type BlogPostSummary } from '../lib/blogApi';
 
-interface BlogPost {
-  id: string;
-  title: string;
-  content: string;
-  published: string;
-}
+type BlogPost = BlogPostSummary;
 
 export default function Blog() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -30,24 +25,21 @@ export default function Blog() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const url = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?key=${BLOGGER_API_KEY}&maxResults=500`;
-
-        const response = await fetch(url);
-        if (!response.ok) throw new Error('Failed to fetch posts');
-
-        const data = await response.json();
-        setPosts(data.items || []);
-      } catch (err) {
+    let cancelled = false;
+    fetchAllPosts()
+      .then((items) => {
+        if (!cancelled) setPosts(items);
+      })
+      .catch((err) => {
         console.error('Error fetching posts:', err);
-        setError('Failed to load blog posts. Please try again later.');
-      } finally {
-        setLoading(false);
-      }
+        if (!cancelled) setError('Failed to load blog posts. Please try again later.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
     };
-
-    fetchPosts();
   }, []);
 
   // Featured posts (first 12) and remaining posts for sidebar

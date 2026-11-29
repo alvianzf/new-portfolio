@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Blog from '../Blog';
 import { renderWithProviders } from '../../test-utils';
+import { clearPostsCache } from '../../lib/blogApi';
 
 const mockPosts = {
   items: [
@@ -26,6 +27,7 @@ const mockPosts = {
 
 describe('Blog Page', () => {
   beforeEach(() => {
+    clearPostsCache();
     vi.stubGlobal('fetch', vi.fn(() =>
       Promise.resolve({
         ok: true,
