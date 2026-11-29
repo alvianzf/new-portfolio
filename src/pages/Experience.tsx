@@ -1,5 +1,5 @@
-import { lazy, Suspense, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { experiences, projects, npmPackages } from '../data';
 import {
   Box,
@@ -11,8 +11,8 @@ import {
   IconButton,
   Link,
 } from '@mui/material';
-import IsoPanel from '../components/iso/IsoPanel';
-import SectionReveal from '../components/iso/SectionReveal';
+import Card from '../components/ui/Card';
+import Reveal from '../components/ui/Reveal';
 import { Briefcase, Code, Terminal, Copy, Check } from 'lucide-react';
 import SEO from '../components/SEO';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -21,9 +21,6 @@ import {
 } from '@fortawesome/free-brands-svg-icons';
 import { faDatabase, faServer, faFire, faHashtag } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-
-const Scene3D = lazy(() => import('../components/three/Scene3D'));
-const TimelineTower = lazy(() => import('../components/three/TimelineTower'));
 
 // Helper to map string tech to icons
 const getTechIcon = (tech: string): IconDefinition | null => {
@@ -63,7 +60,6 @@ const tabs = [
 export default function Experience() {
   const [activeTab, setActiveTab] = useState<'roles' | 'projects' | 'npm'>('roles');
   const [copiedPkg, setCopiedPkg] = useState<string | null>(null);
-  const reduceMotion = useReducedMotion();
 
   const handleCopy = (command: string) => {
     navigator.clipboard.writeText(command);
@@ -102,31 +98,23 @@ export default function Experience() {
         schema={experienceSchema}
       />
 
-      <Container maxWidth="md" sx={{ pt: { xs: '7rem', md: '9rem' }, pb: { xs: 8, md: 12 } }}>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <Typography sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.08em', mb: 2 }}>
+      <Container maxWidth="md" sx={{ pt: { xs: '7rem', md: '9rem' }, pb: { xs: 6, md: 8 } }}>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <Typography sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5 }}>
             Career Timeline
           </Typography>
-          <Typography variant="h1" sx={{ fontSize: { xs: '2.5rem', md: '4rem' }, fontWeight: 700, color: 'text.primary', lineHeight: 1.1, mb: 4 }}>
+          <Typography variant="h1" sx={{ fontSize: { xs: '2.25rem', md: '3rem' }, fontWeight: 800, color: 'text.primary', lineHeight: 1.15, mb: 3 }}>
             13+ Years of <Box component="span" sx={{ color: 'primary.main' }}>"It Works Locally."</Box>
           </Typography>
-          <Box sx={{ borderLeft: '3px solid', borderColor: 'primary.main', pl: 3 }}>
-            <Typography sx={{ fontSize: '1.125rem', color: 'text.secondary', lineHeight: 1.75, fontStyle: 'italic' }}>
+          <Box sx={{ borderLeft: '3px solid', borderColor: 'primary.main', pl: 2.5 }}>
+            <Typography sx={{ fontSize: '1.0625rem', color: 'text.secondary', lineHeight: 1.7, fontStyle: 'italic' }}>
               "Recovering engineer turned manager who wears too many hats. I've gone from writing PHP (sorry) to judging other people's algorithms. I build systems, manage chaos, and occasionally claim credit for my team's hard work."
             </Typography>
           </Box>
         </motion.div>
       </Container>
 
-      <Box sx={{ my: { xs: 2, md: 4 } }}>
-        <Suspense fallback={<Box sx={{ height: { xs: 260, md: 340 } }} />}>
-          <Scene3D height={typeof window !== 'undefined' && window.innerWidth < 768 ? 260 : 340} reduceMotion={!!reduceMotion} zoom={70}>
-            <TimelineTower />
-          </Scene3D>
-        </Suspense>
-      </Box>
-
-      {/* Tabs — plain underlined text, not a boxed segmented control */}
+      {/* Tabs — plain underlined text */}
       <Box sx={{ position: 'sticky', top: '4.5rem', zIndex: 20, bgcolor: 'background.default', borderBottom: '1px solid', borderColor: 'divider' }}>
         <Container maxWidth="md">
           <Stack direction="row" spacing={{ xs: 3, md: 5 }}>
@@ -161,21 +149,20 @@ export default function Experience() {
         </Container>
       </Box>
 
-      <Container maxWidth="md" sx={{ pt: { xs: 8, md: 12 } }}>
+      <Container maxWidth="md" sx={{ pt: { xs: 6, md: 8 } }}>
         <AnimatePresence mode="wait">
-          {/* ROLES — a plain vertical timeline, not a stack of identical cards */}
+          {/* ROLES — a plain vertical timeline */}
           {activeTab === 'roles' && (
             <motion.div
               key="roles"
-              initial={{ opacity: 0, rotateX: 8, y: 20 }}
-              animate={{ opacity: 1, rotateX: 0, y: 0 }}
-              exit={{ opacity: 0, rotateX: -8, y: -20 }}
-              transition={{ duration: 0.3 }}
-              style={{ transformStyle: 'preserve-3d', perspective: 1200 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
             >
               <Stack spacing={0}>
                 {experiences.map((exp, index) => (
-                  <Box key={index} sx={{ display: 'flex', gap: { xs: 3, md: 5 }, pb: index < experiences.length - 1 ? 7 : 0 }}>
+                  <Box key={index} sx={{ display: 'flex', gap: { xs: 3, md: 5 }, pb: index < experiences.length - 1 ? 6 : 0 }}>
                     <Box sx={{ flexShrink: 0, width: { xs: 70, md: 120 }, textAlign: 'right', pt: 0.5 }}>
                       <Typography sx={{ fontSize: { xs: '0.75rem', md: '0.875rem' }, fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>
                         {exp.period}
@@ -185,12 +172,12 @@ export default function Experience() {
                       <Box sx={{ position: 'absolute', top: 6, left: '50%', transform: 'translateX(-50%)', width: 10, height: 10, borderRadius: '50%', bgcolor: 'primary.main' }} />
                     </Box>
                     <Box sx={{ flex: 1, pb: 1 }}>
-                      <Typography variant="h3" sx={{ fontSize: '1.375rem', fontWeight: 700, color: 'text.primary' }}>
+                      <Typography variant="h3" sx={{ fontSize: '1.25rem', fontWeight: 700, color: 'text.primary' }}>
                         {exp.title}
                       </Typography>
-                      <Typography sx={{ color: 'text.secondary', fontWeight: 500, mb: 2 }}>{exp.company}</Typography>
+                      <Typography sx={{ color: 'text.secondary', fontWeight: 500, mb: 1.5 }}>{exp.company}</Typography>
 
-                      <Box sx={{ color: 'text.secondary', lineHeight: 1.8, fontSize: '0.9375rem', mb: 2 }}>
+                      <Box sx={{ color: 'text.secondary', lineHeight: 1.75, fontSize: '0.9375rem', mb: 1.5 }}>
                         {Array.isArray(exp.description) ? (
                           <Stack component="ul" spacing={1} sx={{ listStyle: 'disc', pl: 2.5, m: 0 }}>
                             {exp.description.map((item, i) => <li key={i}>{item}</li>)}
@@ -217,21 +204,14 @@ export default function Experience() {
             </motion.div>
           )}
 
-          {/* PROJECTS — isometric tiles, two per row, big gaps */}
+          {/* PROJECTS */}
           {activeTab === 'projects' && (
-            <motion.div
-              key="projects"
-              initial={{ opacity: 0, rotateX: 8, y: 20 }}
-              animate={{ opacity: 1, rotateX: 0, y: 0 }}
-              exit={{ opacity: 0, rotateX: -8, y: -20 }}
-              transition={{ duration: 0.3 }}
-              style={{ transformStyle: 'preserve-3d', perspective: 1200 }}
-            >
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: { xs: 4, md: 5 } }}>
+            <motion.div key="projects" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 3 }}>
                 {projects.map((proj, index) => {
                   const IconComponent = proj.icon || Code;
                   return (
-                    <IsoPanel key={index} className="h-full">
+                    <Card key={index} className="h-full">
                       <Stack direction="row" sx={{ alignItems: 'flex-start', justifyContent: 'space-between', mb: 2 }}>
                         <Box sx={{ color: 'primary.main' }}>
                           {IconComponent && typeof IconComponent === 'object' && 'prefix' in IconComponent ? (
@@ -246,7 +226,7 @@ export default function Experience() {
                         {proj.title}
                       </Typography>
                       <Typography sx={{ fontSize: '0.875rem', color: 'primary.main', fontWeight: 500, mb: 1.5 }}>{proj.company}</Typography>
-                      <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', lineHeight: 1.75, mb: 2 }}>
+                      <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', lineHeight: 1.7, mb: 2 }}>
                         {Array.isArray(proj.description) ? proj.description[0] : proj.description}
                       </Typography>
                       {proj.link && (
@@ -254,7 +234,7 @@ export default function Experience() {
                           View Project →
                         </Link>
                       )}
-                    </IsoPanel>
+                    </Card>
                   );
                 })}
               </Box>
@@ -263,17 +243,10 @@ export default function Experience() {
 
           {/* NPM PACKAGES */}
           {activeTab === 'npm' && (
-            <motion.div
-              key="npm"
-              initial={{ opacity: 0, rotateX: 8, y: 20 }}
-              animate={{ opacity: 1, rotateX: 0, y: 0 }}
-              exit={{ opacity: 0, rotateX: -8, y: -20 }}
-              transition={{ duration: 0.3 }}
-              style={{ transformStyle: 'preserve-3d', perspective: 1200 }}
-            >
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: { xs: 4, md: 5 } }}>
+            <motion.div key="npm" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 3 }}>
                 {npmPackages.map((pkg, index) => (
-                  <IsoPanel key={index} className="h-full">
+                  <Card key={index} className="h-full">
                     <Stack direction="row" sx={{ alignItems: 'flex-start', justifyContent: 'space-between', mb: 2 }}>
                       <Terminal size={28} color="currentColor" style={{ opacity: 0.6 }} />
                       <Link href={pkg.url} target="_blank" rel="noopener noreferrer" underline="hover" sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'primary.main' }}>
@@ -287,7 +260,7 @@ export default function Experience() {
                     <Box sx={{ position: 'relative' }}>
                       <Box
                         component="code"
-                        sx={{ display: 'block', bgcolor: 'background.default', borderRadius: 2, p: 1.5, pr: 6, fontFamily: 'monospace', fontSize: '0.75rem', color: 'text.secondary', overflowX: 'auto', whiteSpace: 'nowrap' }}
+                        sx={{ display: 'block', bgcolor: 'background.default', borderRadius: 1, p: 1.5, pr: 6, fontFamily: 'monospace', fontSize: '0.75rem', color: 'text.secondary', overflowX: 'auto', whiteSpace: 'nowrap', border: '1px solid', borderColor: 'divider' }}
                       >
                         {pkg.command}
                       </Box>
@@ -301,39 +274,39 @@ export default function Experience() {
                         </IconButton>
                       </Tooltip>
                     </Box>
-                  </IsoPanel>
+                  </Card>
                 ))}
               </Box>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <SectionReveal>
-          <Box sx={{ mt: { xs: 12, md: 18 }, textAlign: 'center', maxWidth: '36rem', mx: 'auto' }}>
-            <IsoPanel elevated>
-              <Typography variant="h3" sx={{ fontSize: '1.5rem', fontWeight: 700, color: 'text.primary', mb: 2 }}>
+        <Reveal>
+          <Box sx={{ mt: { xs: 10, md: 14 }, textAlign: 'center', maxWidth: '36rem', mx: 'auto' }}>
+            <Card>
+              <Typography variant="h3" sx={{ fontSize: '1.375rem', fontWeight: 700, color: 'text.primary', mb: 1.5 }}>
                 Want to land a role like these?
               </Typography>
               <Typography sx={{ color: 'text.secondary', mb: 3 }}>
                 I mentor aspiring engineers to help them crack technical interviews and level up their careers.
               </Typography>
-              <Button href="/mentorship" variant="contained" size="large" sx={{ px: 3, py: 1.5, borderRadius: 999, fontWeight: 700 }}>
+              <Button href="/mentorship" variant="contained" size="large" sx={{ px: 3, py: 1.25, borderRadius: 1.5, fontWeight: 600 }}>
                 Explore Mentorship
               </Button>
-            </IsoPanel>
+            </Card>
 
             <Link
               href="/Alvian_Zachry_CV.pdf"
               target="_blank"
               rel="noopener noreferrer"
               underline="hover"
-              sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, mt: 5, fontWeight: 600, color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
+              sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, mt: 4, fontWeight: 600, color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
             >
               <Briefcase size={16} />
               Download Curated Resume
             </Link>
           </Box>
-        </SectionReveal>
+        </Reveal>
       </Container>
     </Box>
   );

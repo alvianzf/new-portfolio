@@ -18,15 +18,15 @@ declare module '@mui/material/styles' {
 // test environment, which doesn't process stylesheets) — real browsers
 // always resolve the actual var.
 const FALLBACK = {
-  bgPrimary: '#fdfcfb',
-  textPrimary: '#1c1917',
-  textSecondary: '#78716c',
-  accentPrimary: '#4f46e5',
-  accentSecondary: '#f59e0b',
-  borderColor: '#e7e5e4',
+  bgPrimary: '#ffffff',
+  textPrimary: '#1a1a1a',
+  textSecondary: '#595959',
+  accentPrimary: '#990000',
+  accentSecondary: '#660000',
+  borderColor: '#e5e5e5',
   cardBg: '#ffffff',
-  fontPrimary: '"Plus Jakarta Sans", sans-serif',
-  fontHeading: '"Space Grotesk", sans-serif',
+  fontPrimary: '"Inter", sans-serif',
+  fontHeading: '"Inter", sans-serif',
 };
 
 function readCssVars() {

@@ -1,26 +1,20 @@
-import { lazy, Suspense } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ExternalLink, Flame, Target, MessageCircle, Zap, CheckCircle2, ArrowRight } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
+import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import learnWithAndiLogo from '../assets/learnwithandi.png';
 import SEO from '../components/SEO';
 import { useTheme } from '../context/ThemeContext';
-import IsoCard from '../components/iso/IsoCard';
-import IsoPanel from '../components/iso/IsoPanel';
-import IsoGrid from '../components/iso/IsoGrid';
-import SectionReveal from '../components/iso/SectionReveal';
-
-const Scene3D = lazy(() => import('../components/three/Scene3D'));
-const RoastFlame = lazy(() => import('../components/three/RoastFlame'));
+import Card from '../components/ui/Card';
+import Reveal from '../components/ui/Reveal';
 
 export default function Mentorship() {
   const { theme } = useTheme();
   const isCyberpunk = theme === 'cyberpunk';
-  const reduceMotion = useReducedMotion();
   const features = [
     {
       icon: <Flame size={22} />,
@@ -93,19 +87,19 @@ export default function Mentorship() {
         schema={mentorshipSchema}
       />
 
-      {/* Hero — left-aligned, generous whitespace, no boxed eyebrow badge */}
-      <Container maxWidth="md" sx={{ pt: { xs: '7rem', md: '9rem' }, pb: { xs: 8, md: 12 } }}>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'primary.main', mb: 2 }}>
+      {/* Hero */}
+      <Container maxWidth="md" sx={{ pt: { xs: '7rem', md: '9rem' }, pb: { xs: 6, md: 8 } }}>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'primary.main', mb: 1.5 }}>
             <Flame size={16} />
-            <Typography sx={{ fontWeight: 700, fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               Now Accepting Students
             </Typography>
           </Stack>
-          <Typography variant="h1" sx={{ fontSize: { xs: '2.5rem', md: '4rem' }, fontWeight: 700, color: 'text.primary', lineHeight: 1.1, mb: 4 }}>
+          <Typography variant="h1" sx={{ fontSize: { xs: '2.25rem', md: '3.25rem' }, fontWeight: 800, color: 'text.primary', lineHeight: 1.15, mb: 3 }}>
             I'll <Box component="span" sx={{ color: 'primary.main' }}>Roast</Box> Your Tech Interview Skills.
           </Typography>
-          <Typography sx={{ fontSize: '1.25rem', color: 'text.secondary', mb: 5, maxWidth: '36rem', lineHeight: 1.6 }}>
+          <Typography sx={{ fontSize: '1.125rem', color: 'text.secondary', mb: 4, maxWidth: '36rem', lineHeight: 1.6 }}>
             No fluff. No hand-holding. Just brutal, honest feedback that'll actually prepare you
             for the real thing. Think you're ready? Let's find out.
           </Typography>
@@ -116,60 +110,57 @@ export default function Mentorship() {
             variant="contained"
             size="large"
             endIcon={<ExternalLink size={18} />}
-            sx={{ px: 4, py: 1.75, borderRadius: 999, fontWeight: 700, fontSize: '1.0625rem' }}
+            sx={{ px: 3.5, py: 1.5, borderRadius: 1.5, fontWeight: 600 }}
           >
             Book a Session
           </Button>
         </motion.div>
       </Container>
 
-      <Box sx={{ my: { xs: 2, md: 4 } }}>
-        <Suspense fallback={<Box sx={{ height: { xs: 260, md: 340 } }} />}>
-          <Scene3D height={typeof window !== 'undefined' && window.innerWidth < 768 ? 260 : 340} reduceMotion={!!reduceMotion} zoom={55}>
-            <RoastFlame labels={benefits.slice(0, 3)} />
-          </Scene3D>
-        </Suspense>
-      </Box>
-
-      {/* Features — a bold, airy 2x2 grid of isometric tiles */}
-      <Container maxWidth="md" sx={{ pb: { xs: 10, md: 16 } }}>
-        <IsoGrid columns={2} stagger>
+      {/* Features */}
+      <Container maxWidth="md" sx={{ pb: { xs: 8, md: 12 } }}>
+        <Grid container spacing={3}>
           {features.map((feature) => (
-            <IsoCard key={feature.title} className="h-full">
-              <Box sx={{ color: 'primary.main', mb: 2 }}>{feature.icon}</Box>
-              <Typography variant="h6" component="h3" sx={{ fontSize: '1.125rem', fontWeight: 700, color: 'text.primary', mb: 1 }}>
-                {feature.title}
-              </Typography>
-              <Typography sx={{ color: 'text.secondary', fontSize: '0.9375rem' }}>{feature.description}</Typography>
-            </IsoCard>
+            <Grid key={feature.title} size={{ xs: 12, sm: 6 }}>
+              <Reveal>
+                <Card className="h-full">
+                  <Box sx={{ color: 'primary.main', mb: 1.5 }}>{feature.icon}</Box>
+                  <Typography variant="h6" component="h3" sx={{ fontSize: '1.0625rem', fontWeight: 700, color: 'text.primary', mb: 1 }}>
+                    {feature.title}
+                  </Typography>
+                  <Typography sx={{ color: 'text.secondary', fontSize: '0.9375rem' }}>{feature.description}</Typography>
+                </Card>
+              </Reveal>
+            </Grid>
           ))}
-        </IsoGrid>
+        </Grid>
       </Container>
 
       {/* What you'll get — plain text list beside one dark flagship panel */}
-      <Container maxWidth="lg" sx={{ pb: { xs: 10, md: 16 } }}>
-        <SectionReveal iso>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: { xs: 6, lg: 10 }, alignItems: 'center' }}>
+      <Container maxWidth="lg" sx={{ pb: { xs: 8, md: 12 } }}>
+        <Reveal>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: { xs: 5, lg: 8 }, alignItems: 'center' }}>
             <Box>
-              <Typography variant="h2" sx={{ fontSize: { xs: '1.75rem', md: '2.25rem' }, fontWeight: 700, color: 'text.primary', mb: 4 }}>
+              <Typography variant="h2" sx={{ fontSize: { xs: '1.625rem', md: '2rem' }, fontWeight: 700, color: 'text.primary', mb: 3 }}>
                 What You'll Get <Box component="span" sx={{ color: 'primary.main' }}>Grilled</Box> On
               </Typography>
-              <Stack spacing={2.5}>
+              <Stack spacing={2}>
                 {benefits.map((benefit) => (
                   <Stack key={benefit} direction="row" alignItems="center" spacing={1.5}>
-                    <CheckCircle2 size={20} color="var(--accent-primary)" style={{ flexShrink: 0 }} />
+                    <CheckCircle2 size={18} color="var(--accent-primary)" style={{ flexShrink: 0 }} />
                     <Typography sx={{ color: 'text.secondary', fontWeight: 500, fontSize: '1.0625rem' }}>{benefit}</Typography>
                   </Stack>
                 ))}
               </Stack>
             </Box>
 
-            <IsoPanel
-              elevated
+            <Box
               sx={{
+                p: 4,
+                borderRadius: 2,
                 ...(isCyberpunk
                   ? { bgcolor: 'background.paper', border: '1px solid', borderColor: 'primary.main', color: 'text.primary' }
-                  : { background: 'linear-gradient(to bottom right, #0f172a, #1e293b)', border: 'none', color: '#ffffff' }),
+                  : { background: 'linear-gradient(to bottom right, #1a1a1a, #2b2b2b)', color: '#ffffff' }),
               }}
             >
               <Box sx={{ textAlign: 'center' }}>
@@ -188,32 +179,32 @@ export default function Mentorship() {
                   endIcon={<ArrowRight size={16} />}
                   sx={{
                     px: 3,
-                    py: 1.5,
-                    fontWeight: 700,
+                    py: 1.25,
+                    borderRadius: 1.5,
+                    fontWeight: 600,
                     ...(isCyberpunk
                       ? { bgcolor: 'primary.main', color: 'primary.contrastText' }
-                      : { bgcolor: '#ffffff', color: '#0f172a' }),
-                    transition: 'all 0.3s',
+                      : { bgcolor: '#ffffff', color: '#1a1a1a' }),
                     '&:hover': { bgcolor: 'primary.main', color: isCyberpunk ? 'primary.contrastText' : '#ffffff' },
                   }}
                 >
                   Visit learnwithandi.com
                 </Button>
               </Box>
-            </IsoPanel>
+            </Box>
           </Box>
-        </SectionReveal>
+        </Reveal>
       </Container>
 
       {/* Footer with Logo */}
       <Container maxWidth="md">
-        <Box sx={{ textAlign: 'center', pt: 5, borderTop: '1px solid', borderColor: 'divider' }}>
+        <Box sx={{ textAlign: 'center', pt: 4, borderTop: '1px solid', borderColor: 'divider' }}>
           <Box
             component="a"
             href="https://learnwithandi.com?utm_source=alvianzf.id"
             target="_blank"
             rel="noopener noreferrer"
-            sx={{ display: 'inline-block', mb: 2, transition: 'opacity 0.3s', '&:hover': { opacity: 0.8 } }}
+            sx={{ display: 'inline-block', mb: 2, transition: 'opacity 0.2s', '&:hover': { opacity: 0.8 } }}
           >
             <Box component="img" src={learnWithAndiLogo} alt="Learn With Andi" sx={{ height: 40, mx: 'auto' }} />
           </Box>

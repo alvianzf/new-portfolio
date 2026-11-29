@@ -1,20 +1,15 @@
-import { lazy, Suspense } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Terminal, Zap, Coffee, Code2, Briefcase, WifiOff, Smartphone, Infinity as InfinityIcon, Flame, Bot, TestTube, Siren, Gamepad2, Wrench, FileText } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
-import { alpha } from '@mui/material/styles';
-import IsoCard from '../components/iso/IsoCard';
-import SectionReveal from '../components/iso/SectionReveal';
+import Card from '../components/ui/Card';
+import Reveal from '../components/ui/Reveal';
 import SEO from '../components/SEO';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
-
-const Scene3D = lazy(() => import('../components/three/Scene3D'));
-const TerminalCube = lazy(() => import('../components/three/TerminalCube'));
 
 const CodeSpan = ({ children }: { children: React.ReactNode }) => (
   <Box
@@ -27,14 +22,15 @@ const CodeSpan = ({ children }: { children: React.ReactNode }) => (
       borderRadius: 1.5,
       fontFamily: 'monospace',
       fontSize: '0.875rem',
-      boxShadow: 1,
+      border: '1px solid',
+      borderColor: 'divider',
     }}
   >
     {children}
   </Box>
 );
 
-/** Terminal/code window — persistent isometric tilt + tinted offset, matching IsoPanel/IsoCard. */
+/** Plain terminal/code window — a flat card, no tilt. */
 const CodeWindow = ({
   title,
   language,
@@ -42,7 +38,6 @@ const CodeWindow = ({
   small = false,
   showLineNumbers = false,
   dots = false,
-  sx = {},
 }: {
   title: string;
   language: string;
@@ -50,69 +45,46 @@ const CodeWindow = ({
   small?: boolean;
   showLineNumbers?: boolean;
   dots?: boolean;
-  sx?: object;
 }) => (
-  <Box className="iso-perspective" sx={{ position: 'relative' }}>
-    <Box
-      aria-hidden
-      sx={{
-        position: 'absolute',
-        inset: 0,
-        borderRadius: small ? 2 : 3,
-        bgcolor: (theme) => alpha(theme.palette.primary.main, 0.14),
-        transform: `translate(${small ? 9 : 14}px, ${small ? 9 : 14}px)`,
-      }}
-    />
-    <Box
-      sx={{
-        position: 'relative',
-        borderRadius: small ? 2 : 3,
-        overflow: 'hidden',
-        boxShadow: 3,
-        transform: 'rotateX(3deg) rotateY(-3deg)',
-        ...sx,
-      }}
+  <Box sx={{ borderRadius: small ? 1.5 : 2, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
+    <Stack
+      direction="row"
+      alignItems="center"
+      spacing={1}
+      sx={{ bgcolor: '#1e1e1e', px: small ? 1.5 : 2, py: small ? 0.75 : 1, borderBottom: '1px solid rgba(255,255,255,0.1)' }}
     >
-      <Stack
-        direction="row"
-        alignItems="center"
-        spacing={1}
-        sx={{ bgcolor: '#1e1e1e', px: small ? 1.5 : 2, py: small ? 0.75 : 1, borderBottom: '1px solid rgba(255,255,255,0.1)' }}
-      >
-        {dots && (
-          <>
-            <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ef4444' }} />
-            <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#eab308' }} />
-            <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#22c55e' }} />
-          </>
-        )}
-        <Typography component="span" sx={{ ml: dots ? 1 : 0, fontSize: small ? '10px' : '0.75rem', color: '#6b7280', fontFamily: 'monospace' }}>
-          {title}
-        </Typography>
-      </Stack>
-      <SyntaxHighlighter
-        language={language}
-        style={vscDarkPlus}
-        showLineNumbers={showLineNumbers}
-        customStyle={{ margin: 0, borderRadius: 0, overflowX: 'auto', ...(small ? { fontSize: '0.75rem' } : {}) }}
-      >
-        {code}
-      </SyntaxHighlighter>
-    </Box>
+      {dots && (
+        <>
+          <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ef4444' }} />
+          <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#eab308' }} />
+          <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#22c55e' }} />
+        </>
+      )}
+      <Typography component="span" sx={{ ml: dots ? 1 : 0, fontSize: small ? '10px' : '0.75rem', color: '#6b7280', fontFamily: 'monospace' }}>
+        {title}
+      </Typography>
+    </Stack>
+    <SyntaxHighlighter
+      language={language}
+      style={vscDarkPlus}
+      showLineNumbers={showLineNumbers}
+      customStyle={{ margin: 0, borderRadius: 0, overflowX: 'auto', ...(small ? { fontSize: '0.75rem' } : {}) }}
+    >
+      {code}
+    </SyntaxHighlighter>
   </Box>
 );
 
 const SectionHeading = ({ icon, color, children }: { icon?: React.ReactNode; color?: string; children: React.ReactNode }) => (
-  <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 3.5, color }}>
+  <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 3, color }}>
     {icon}
-    <Typography variant="h3" sx={{ fontSize: { xs: '1.5rem', md: '1.75rem' }, fontWeight: 700, color: 'text.primary' }}>
+    <Typography variant="h3" sx={{ fontSize: { xs: '1.375rem', md: '1.625rem' }, fontWeight: 700, color: 'text.primary' }}>
       {children}
     </Typography>
   </Stack>
 );
 
 export default function About() {
-  const reduceMotion = useReducedMotion();
   const themeSnippet = `// How I handle your retinas
   const toggleTheme = () => {
     if (theme === 'light') setTheme('dark');
@@ -233,44 +205,36 @@ async function generateSitemap() {
 
       <Container maxWidth="md" sx={{ px: 3 }}>
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <Box sx={{ pt: { xs: '7rem', md: '9rem' }, pb: { xs: 8, md: 12 } }}>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <Box sx={{ pt: { xs: '7rem', md: '9rem' }, pb: { xs: 6, md: 8 } }}>
             <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2, color: 'primary.main' }}>
               <Terminal className="w-7 h-7" />
               <Typography sx={{ fontFamily: 'monospace', fontSize: '0.875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 README.md
               </Typography>
             </Stack>
-            <Typography variant="h1" sx={{ fontSize: { xs: '2.25rem', md: '3.25rem' }, fontWeight: 700, color: 'text.primary', mb: 3, lineHeight: 1.1 }}>
+            <Typography variant="h1" sx={{ fontSize: { xs: '2.25rem', md: '3rem' }, fontWeight: 800, color: 'text.primary', mb: 3, lineHeight: 1.15 }}>
               The Alvian Zachry <Box component="span" sx={{ color: 'primary.main' }}>Portfolio Experience™</Box>
             </Typography>
-            <Box sx={{ borderLeft: '3px solid', borderColor: 'primary.main', pl: 3 }}>
-              <Typography sx={{ fontSize: '1.125rem', color: 'text.secondary', lineHeight: 1.75, fontStyle: 'italic' }}>
-                "Warning: Contains excessive amounts of 'Regional Manager' energy, a gratuitous WebGL cube, and an unnecessarily comprehensive testing infrastructure. Proceed with caution."
+            <Box sx={{ borderLeft: '3px solid', borderColor: 'primary.main', pl: 2.5 }}>
+              <Typography sx={{ fontSize: '1.0625rem', color: 'text.secondary', lineHeight: 1.7, fontStyle: 'italic' }}>
+                "Warning: Contains excessive amounts of 'Regional Manager' energy and an unnecessarily comprehensive testing infrastructure. Proceed with caution."
               </Typography>
             </Box>
           </Box>
-
-          <Box sx={{ my: { xs: 2, md: 4 } }}>
-            <Suspense fallback={<Box sx={{ height: { xs: 220, md: 280 } }} />}>
-              <Scene3D height={typeof window !== 'undefined' && window.innerWidth < 768 ? 220 : 280} reduceMotion={!!reduceMotion} zoom={110}>
-                <TerminalCube />
-              </Scene3D>
-            </Suspense>
-          </Box>
         </motion.div>
 
-        <Stack spacing={{ xs: 10, md: 16 }}>
+        <Stack spacing={{ xs: 8, md: 10 }}>
           {/* Intro */}
-          <SectionReveal iso>
+          <Reveal>
             <Stack spacing={2} sx={{ color: 'text.secondary' }}>
-              <Typography sx={{ fontSize: '1.125rem', color: 'inherit' }}>
+              <Typography sx={{ fontSize: '1.0625rem', color: 'inherit' }}>
                 Hi, I'm <Box component="strong" sx={{ color: 'text.primary' }}>Alvian Zachry</Box>. I collect job titles like other people collect Pokémon cards (Program Manager, Technical Lead, Full Stack Engineer, Talent Acquisition Specialist... look, I just really like working, okay?).
               </Typography>
-              <Typography sx={{ fontSize: '1.125rem', color: 'inherit' }}>
+              <Typography sx={{ fontSize: '1.0625rem', color: 'inherit' }}>
                 This isn't just a portfolio; it's a <strong>React-Vite-TypeScript-Tailwind-FramerMotion</strong> masterpiece with more testing than a paranoid QA engineer's fever dream. I built it to make myself feel better about all the <CodeSpan>create-react-app</CodeSpan> projects I abandoned in 2019.
               </Typography>
-              <Typography sx={{ fontSize: '1.125rem', color: 'inherit', fontStyle: 'italic' }}>
+              <Typography sx={{ fontSize: '1.0625rem', color: 'inherit', fontStyle: 'italic' }}>
                 Want to see the full code and the absolute mess behind it? It's all open-source on{' '}
                 <Box
                   component="a"
@@ -283,20 +247,20 @@ async function generateSitemap() {
                 </Box>.
               </Typography>
             </Stack>
-          </SectionReveal>
+          </Reveal>
 
           {/* Awesome Features Intro */}
-          <SectionReveal>
-            <Typography variant="h2" sx={{ fontSize: { xs: '1.75rem', md: '2.25rem' }, fontWeight: 700, color: 'text.primary', mb: 2 }}>
+          <Reveal>
+            <Typography variant="h2" sx={{ fontSize: { xs: '1.625rem', md: '2rem' }, fontWeight: 700, color: 'text.primary', mb: 2 }}>
               🌟 "Awesome" Features (That I Definitely Needed)
             </Typography>
             <Typography sx={{ color: 'text.secondary', fontSize: '1.0625rem' }}>
               I got bored of having a "normal" website, so I decided to turn this simple portfolio into an enterprise-grade application for absolutely no reason.
             </Typography>
-          </SectionReveal>
+          </Reveal>
 
           {/* Theme Engine Section */}
-          <SectionReveal iso>
+          <Reveal>
             <SectionHeading icon={<Zap className="w-5 h-5 text-yellow-500" />}>The "Indecisive" Theme Engine</SectionHeading>
             <Typography sx={{ color: 'text.secondary', mb: 3 }}>
               I couldn't decide on a color scheme, so I built a complex context provider to support all of them.
@@ -324,12 +288,12 @@ async function generateSitemap() {
               </Stack>
             </Stack>
             <CodeWindow title="src/components/ThemeToggle.tsx" language="typescript" code={themeSnippet} />
-          </SectionReveal>
+          </Reveal>
 
           {/* Experience Ecosystem */}
-          <SectionReveal iso>
+          <Reveal>
             <SectionHeading icon={<Briefcase className="w-6 h-6" />} color="#3b82f6">The "Experience" Ecosystem</SectionHeading>
-            <IsoCard tiltOnHover={false}>
+            <Card>
               <Typography sx={{ color: 'text.secondary', mb: 2 }}>
                 My career path was too chaotic for a simple timeline, so I built a full-blown dashboard.
               </Typography>
@@ -338,14 +302,14 @@ async function generateSitemap() {
                 <li><strong>The "Freelance Vigilante":</strong> A dedicated section for my 2011-2019 era of building government ERPs at 3 AM.</li>
                 <li><strong>NPM Integration:</strong> A live list of my sarcastic npm packages with one-click install commands.</li>
               </Box>
-            </IsoCard>
-          </SectionReveal>
+            </Card>
+          </Reveal>
 
           {/* Apocalypse PWA */}
-          <SectionReveal iso>
+          <Reveal>
             <SectionHeading icon={<Smartphone className="w-6 h-6" />} color="#22c55e">Apocalypse-Ready PWA</SectionHeading>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4 }}>
-              <IsoCard tiltOnHover={false}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
+              <Card>
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1, fontWeight: 700, color: 'text.primary' }}>
                   <WifiOff className="w-4 h-4" />
                   <Typography component="span" sx={{ fontWeight: 700, color: 'inherit' }}>Offline Support</Typography>
@@ -353,8 +317,8 @@ async function generateSitemap() {
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
                   This website caches itself. If the internet goes down, you can still read my resume while the world burns.
                 </Typography>
-              </IsoCard>
-              <IsoCard tiltOnHover={false}>
+              </Card>
+              <Card>
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1, fontWeight: 700, color: 'text.primary' }}>
                   <Smartphone className="w-4 h-4" />
                   <Typography component="span" sx={{ fontWeight: 700, color: 'inherit' }}>Installable</Typography>
@@ -362,12 +326,12 @@ async function generateSitemap() {
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
                   You can install this portfolio on your phone. Why would you want an app of <em>me</em> on your home screen? I don't know, but now you have the option.
                 </Typography>
-              </IsoCard>
+              </Card>
             </Box>
-          </SectionReveal>
+          </Reveal>
 
           {/* Infinite Skill Marquee */}
-          <SectionReveal>
+          <Reveal>
             <SectionHeading icon={<InfinityIcon className="w-6 h-6" />} color="#a855f7">The Infinite Skill Marquee</SectionHeading>
             <Typography sx={{ color: 'text.secondary', mb: 2 }}>
               One static list of skills wasn't enough to contain my professional ego. I needed an honest-to-god <strong>Infinite CSS Marquee</strong>.
@@ -377,10 +341,10 @@ async function generateSitemap() {
               <li>It pauses on hover (so you can carefully read "CodeIgniter" and wonder what year I think it is).</li>
               <li><strong>Contains:</strong> Everything from "NestJS" to "Project Management." If it's a buzzword, I put it in there.</li>
             </Box>
-          </SectionReveal>
+          </Reveal>
 
           {/* Mentorship */}
-          <SectionReveal>
+          <Reveal>
             <SectionHeading icon={<Flame className="w-6 h-6" />} color="#f97316">"Get Roasted" Mentorship</SectionHeading>
             <Typography sx={{ color: 'text.secondary', mb: 2 }}>
               I made an entire page dedicated to <strong>roasting you</strong>.
@@ -390,10 +354,10 @@ async function generateSitemap() {
               <li>I call it "Brutally Honest Feedback" because "Professional Criticism" sounded too boring.</li>
               <li>Finally, a service for people who think LeetCode isn't painful enough.</li>
             </Box>
-          </SectionReveal>
+          </Reveal>
 
           {/* SEO & AIO */}
-          <SectionReveal iso>
+          <Reveal>
             <SectionHeading icon={<Bot className="w-6 h-6" />} color="#14b8a6">SEO & AIO (Feeding the Robot Overlords)</SectionHeading>
             <Typography sx={{ color: 'text.secondary', mb: 2 }}>
               I didn't just add meta tags; I performed a ritual summoning for the search engine bots.
@@ -404,33 +368,33 @@ async function generateSitemap() {
               <li><strong>OpenGraph:</strong> My links look so good on Slack that my coworkers might actually click them for once.</li>
             </Box>
             <CodeWindow title="generate-sitemap.js" language="javascript" code={sitemapSnippet} />
-          </SectionReveal>
+          </Reveal>
 
           {/* Testing Pyramid */}
-          <SectionReveal iso>
+          <Reveal>
             <SectionHeading icon={<TestTube className="w-6 h-6" />} color="#6366f1">The Testing Pyramid That Nobody Asked For</SectionHeading>
             <Typography sx={{ color: 'text.secondary', mb: 4 }}>
               I got paranoid about bugs, so I built a testing infrastructure that would make NASA jealous.
             </Typography>
-            <Stack spacing={5}>
-              <IsoCard tiltOnHover={false}>
+            <Stack spacing={4}>
+              <Card>
                 <Typography component="h4" sx={{ fontWeight: 700, color: 'text.primary', mb: 1 }}>Unit &amp; Integration Tests (Vitest)</Typography>
                 <Box component="ul" sx={{ listStyle: 'disc', pl: 2.5, m: 0, mb: 2, color: 'text.secondary', fontSize: '0.875rem', '& > li + li': { mt: 0.5 } }}>
-                  <li><strong>Component Testing:</strong> Every component has tests. Yes, even the <CodeSpan>IsoCard</CodeSpan> that just wraps a div.</li>
+                  <li><strong>Component Testing:</strong> Every component has tests. Yes, even the <CodeSpan>Card</CodeSpan> that just wraps a div.</li>
                   <li><strong>Browser Mode:</strong> Vitest runs in Playwright to test actual browser behavior because mocking the DOM is apparently "not good enough."</li>
                   <li><strong>Coverage Reports:</strong> I track code coverage like a stock portfolio. 80%+ or it didn't happen.</li>
                 </Box>
                 <CodeWindow title="src/tests/sanity.test.ts" language="typescript" code={testSnippet} small />
-              </IsoCard>
-              <IsoCard tiltOnHover={false}>
+              </Card>
+              <Card>
                 <Typography component="h4" sx={{ fontWeight: 700, color: 'text.primary', mb: 1 }}>End-to-End Tests (Playwright)</Typography>
                 <Box component="ul" sx={{ listStyle: 'disc', pl: 2.5, m: 0, mb: 2, color: 'text.secondary', fontSize: '0.875rem', '& > li + li': { mt: 0.5 } }}>
                   <li><strong>18 Tests Across 3 Browsers:</strong> Chromium, Firefox, and WebKit. Because if it works in Chrome but not Safari, did you really build it?</li>
                   <li><strong>Real User Flows:</strong> Testing navigation, mobile menus, theme toggles, and everything a recruiter might accidentally click.</li>
                 </Box>
                 <CodeWindow title="tests/e2e/recruiter.spec.ts" language="typescript" code={playwrightSnippet} small />
-              </IsoCard>
-              <IsoCard tiltOnHover={false}>
+              </Card>
+              <Card>
                 <Typography component="h4" sx={{ fontWeight: 700, color: 'text.primary', mb: 1 }}>Component Documentation (Storybook)</Typography>
                 <Box component="ul" sx={{ listStyle: 'disc', pl: 2.5, m: 0, mb: 2, color: 'text.secondary', fontSize: '0.875rem', '& > li + li': { mt: 0.5 } }}>
                   <li><strong>Interactive Component Library:</strong> Every component documented with multiple states and variations.</li>
@@ -438,12 +402,12 @@ async function generateSitemap() {
                   <li><strong>Accessibility Checks:</strong> Making sure my components pass a11y standards (because lawsuits are expensive).</li>
                 </Box>
                 <CodeWindow title="stories/RunawayButton.stories.tsx" language="typescript" code={storybookSnippet} small />
-              </IsoCard>
+              </Card>
             </Stack>
-          </SectionReveal>
+          </Reveal>
 
           {/* Fun Police */}
-          <SectionReveal iso>
+          <Reveal>
             <SectionHeading icon={<Siren className="w-6 h-6" />} color="#dc2626">The Fun Police (Strict Linting)</SectionHeading>
             <Typography sx={{ color: 'text.secondary', mb: 2 }}>
               I cannot commit code if it's ugly. The pre-commit hook literally runs tests.
@@ -454,39 +418,36 @@ async function generateSitemap() {
               <li><strong>Strict ESLint:</strong> <CodeSpan>any</CodeSpan> is now illegal. I have to type <CodeSpan>unknown</CodeSpan> and cast it like a wizard.</li>
               <li><strong>TypeScript Strict Mode:</strong> The compiler is more judgmental than my code reviewer.</li>
             </Box>
-            <Box className="iso-perspective" sx={{ position: 'relative' }}>
-              <Box aria-hidden sx={{ position: 'absolute', inset: 0, borderRadius: 3, bgcolor: (theme) => alpha(theme.palette.primary.main, 0.14), transform: 'translate(14px, 14px)' }} />
-              <Box sx={{ position: 'relative', borderRadius: 3, overflow: 'hidden', boxShadow: 3, bgcolor: '#1e1e1e', transform: 'rotateX(3deg) rotateY(-3deg)' }}>
-                <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 2, py: 1, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                  <Typography component="span" sx={{ fontSize: '0.75rem', color: '#9ca3af', fontFamily: 'monospace' }}>TERMINAL - PROBLEMS</Typography>
-                  <Stack direction="row" spacing={0.75}>
-                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'rgba(239, 68, 68, 0.5)' }} />
-                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'rgba(234, 179, 8, 0.5)' }} />
-                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'rgba(34, 197, 94, 0.5)' }} />
-                  </Stack>
+            <Box sx={{ borderRadius: 2, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: '#1e1e1e' }}>
+              <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 2, py: 1, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                <Typography component="span" sx={{ fontSize: '0.75rem', color: '#9ca3af', fontFamily: 'monospace' }}>TERMINAL - PROBLEMS</Typography>
+                <Stack direction="row" spacing={0.75}>
+                  <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'rgba(239, 68, 68, 0.5)' }} />
+                  <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'rgba(234, 179, 8, 0.5)' }} />
+                  <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'rgba(34, 197, 94, 0.5)' }} />
                 </Stack>
-                <SyntaxHighlighter language="bash" style={vscDarkPlus} customStyle={{ margin: 0, background: 'transparent', overflowX: 'auto' }}>
-                  {lintSnippet}
-                </SyntaxHighlighter>
-              </Box>
+              </Stack>
+              <SyntaxHighlighter language="bash" style={vscDarkPlus} customStyle={{ margin: 0, background: 'transparent', overflowX: 'auto' }}>
+                {lintSnippet}
+              </SyntaxHighlighter>
             </Box>
-          </SectionReveal>
+          </Reveal>
 
           {/* Arcade */}
-          <SectionReveal iso>
+          <Reveal>
             <SectionHeading icon={<Gamepad2 className="w-6 h-6" />} color="#ec4899">The "Stupid Playable Arcade"</SectionHeading>
             <Typography sx={{ color: 'text.secondary', mb: 4 }}>
               Because every professional portfolio needs a way to waste the recruiter's time.
             </Typography>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 4, md: 5 } }}>
-              <IsoCard tiltOnHover={false}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
+              <Card>
                 <Typography component="h4" sx={{ fontWeight: 700, color: 'text.primary', mb: 1 }}>The "Runaway" Button</Typography>
                 <Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', mb: 2 }}>
                   Attempts to deploy to production. It moves when you hover. It springs away when you click. It is a metaphor for my career goals.
                 </Typography>
                 <CodeWindow title="src/components/games/RunawayButton.tsx" language="typescript" code={gameSnippet} small />
-              </IsoCard>
-              <IsoCard tiltOnHover={false}>
+              </Card>
+              <Card>
                 <Typography component="h4" sx={{ fontWeight: 700, color: 'text.primary', mb: 1 }}>CSS Flexbox Torture</Typography>
                 <Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', mb: 2 }}>
                   A game where you fix broken layouts. Or break them further. I don't judge.
@@ -497,19 +458,19 @@ async function generateSitemap() {
                   <li><strong>Type Torture:</strong> Fix <CodeSpan>any</CodeSpan> types or get roasted.</li>
                 </Box>
                 <CodeWindow title="src/components/games/FlexPlayground.tsx" language="typescript" code={flexSnippet} small />
-              </IsoCard>
+              </Card>
             </Box>
-          </SectionReveal>
+          </Reveal>
 
           {/* Internal Tools */}
-          <SectionReveal iso>
+          <Reveal>
             <SectionHeading icon={<Wrench className="w-6 h-6" />} color="#06b6d4">Internal Developer Tools</SectionHeading>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 4, md: 6 }, alignItems: 'start' }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 3, md: 5 }, alignItems: 'start' }}>
               <Box>
                 <Typography sx={{ color: 'text.secondary', mb: 2 }}>
                   I built actual tools into this website because opening VS Code is too much effort sometimes.
                 </Typography>
-                <IsoCard tiltOnHover={false}>
+                <Card>
                   <Typography component="h4" sx={{ fontWeight: 700, color: 'text.primary', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <FileText className="w-4 h-4" />
                     The "Lazy Man's Thesis Creator"
@@ -522,14 +483,14 @@ async function generateSitemap() {
                     <li><strong>Cheat Sheet:</strong> For when you forget how to make a Greek letter.</li>
                     <li><strong>PDF Export:</strong> Prints directly to PDF so you can submit your homework.</li>
                   </Box>
-                </IsoCard>
+                </Card>
               </Box>
               <CodeWindow title="src/pages/tools/LatexEditor.tsx" language="typescript" code={latexSnippet} />
             </Box>
-          </SectionReveal>
+          </Reveal>
 
           {/* Under The Hood */}
-          <SectionReveal>
+          <Reveal>
             <SectionHeading icon={<Wrench className="w-6 h-6" />} color="#6b7280">Under The Hood</SectionHeading>
             <Typography sx={{ color: 'text.secondary', mb: 4 }}>
               I built this app with a stack that says "I have too much free time."
@@ -541,7 +502,7 @@ async function generateSitemap() {
                   <li><strong>Vite:</strong> Because waiting more than 100ms for a local server start is a personal insult to me.</li>
                   <li><strong>React 19:</strong> I'm on the bleeding edge. If it breaks, it's a "feature."</li>
                   <li><strong>TypeScript:</strong> Because I realized <CodeSpan>any</CodeSpan> is a sin (mostly).</li>
-                  <li><strong>Framer Motion:</strong> Used everywhere. If an element enters the DOM without a specialized dance routine, did it really render?</li>
+                  <li><strong>Framer Motion:</strong> Used sparingly — a fade and a slide, not a dance routine.</li>
                   <li><strong>Tailwind CSS:</strong> 50 utility classes in one <CodeSpan>className</CodeSpan> string. Readability is subjective.</li>
                   <li><strong>React Helmet Async:</strong> Managing document heads asynchronously because I live in the future.</li>
                 </Stack>
@@ -555,47 +516,38 @@ async function generateSitemap() {
                 </Stack>
               </Box>
             </Box>
-          </SectionReveal>
+          </Reveal>
 
           {/* License */}
-          <SectionReveal iso>
+          <Reveal>
             <SectionHeading icon={<FileText className="w-6 h-6" />}>License</SectionHeading>
-            <IsoCard tiltOnHover={false}>
+            <Card>
               <Typography sx={{ color: 'text.secondary', mb: 2 }}>
                 Licensed under <strong>MIT</strong> (Mostly Intense TypeScript).
               </Typography>
               <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
                 Feel free to steal the testing infrastructure, or check out my other npm nonsense. I know that's the only reason you're looking at the code anyway.
               </Typography>
-            </IsoCard>
-          </SectionReveal>
+            </Card>
+          </Reveal>
 
           {/* Contact */}
-          <motion.div
-            initial={{ opacity: 0, y: 20, rotateX: 8 }}
-            whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-            viewport={{ once: true }}
-            style={{ transformStyle: 'preserve-3d', perspective: 1000 }}
-          >
-            <Box sx={{ textAlign: 'center', p: { xs: 4, md: 8 }, bgcolor: '#0f172a', borderRadius: 4, color: '#ffffff', position: 'relative', overflow: 'hidden' }}>
-              <Box sx={{ position: 'relative', zIndex: 10 }}>
-                <Typography variant="h2" sx={{ fontSize: { xs: '1.75rem', md: '2.25rem' }, fontWeight: 700, mb: 2, color: 'inherit' }}>
-                  Need someone to over-engineer your portfolio?
-                </Typography>
-                <Typography sx={{ color: '#94a3b8', mb: 4, maxWidth: '32rem', mx: 'auto' }}>
-                  Or maybe you just want to verify if the worms are actually random.
-                </Typography>
-                <Button
-                  component="a"
-                  href="mailto:hello@alvianzf.id"
-                  size="large"
-                  sx={{ px: 4, py: 2, bgcolor: '#ffffff', color: '#0f172a', fontWeight: 700, borderRadius: 999, transition: 'all 0.3s', '&:hover': { bgcolor: '#ef4444', color: '#ffffff' } }}
-                >
-                  hello@alvianzf.id
-                </Button>
-              </Box>
-              <Box sx={{ position: 'absolute', top: 0, right: 0, width: 300, height: 300, bgcolor: 'rgba(239, 68, 68, 0.2)', borderRadius: '50%', filter: 'blur(64px)', transform: 'translate(40%, -40%)' }} />
-              <Box sx={{ position: 'absolute', bottom: 0, left: 0, width: 300, height: 300, bgcolor: 'rgba(59, 130, 246, 0.1)', borderRadius: '50%', filter: 'blur(64px)', transform: 'translate(-40%, 40%)' }} />
+          <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }}>
+            <Box sx={{ textAlign: 'center', p: { xs: 4, md: 6 }, bgcolor: '#1a1a1a', borderRadius: 2, color: '#ffffff' }}>
+              <Typography variant="h2" sx={{ fontSize: { xs: '1.625rem', md: '2rem' }, fontWeight: 700, mb: 2, color: 'inherit' }}>
+                Need someone to over-engineer your portfolio?
+              </Typography>
+              <Typography sx={{ color: '#a3a3a3', mb: 4, maxWidth: '32rem', mx: 'auto' }}>
+                Or maybe you just want to say hello.
+              </Typography>
+              <Button
+                component="a"
+                href="mailto:hello@alvianzf.id"
+                size="large"
+                sx={{ px: 3.5, py: 1.5, bgcolor: '#990000', color: '#ffffff', fontWeight: 600, borderRadius: 1.5, '&:hover': { bgcolor: '#660000' } }}
+              >
+                hello@alvianzf.id
+              </Button>
             </Box>
           </motion.div>
         </Stack>

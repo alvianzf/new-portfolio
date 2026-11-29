@@ -171,17 +171,16 @@ function HoverDropdown({ label, align, width, children }: { label: string; align
         {label}
       </Button>
 
-      <Box className="iso-perspective" sx={{ position: 'absolute', top: '100%', width, pt: 2, ...(align === 'center' ? { left: '50%', transform: 'translateX(-50%)' } : { right: 0 }), visibility: open ? 'visible' : 'hidden' }}>
+      <Box sx={{ position: 'absolute', top: '100%', width, pt: 2, ...(align === 'center' ? { left: '50%', transform: 'translateX(-50%)' } : { right: 0 }), visibility: open ? 'visible' : 'hidden' }}>
         <AnimatePresence>
           {open && (
             <Box
               component={motion.div}
-              initial={{ opacity: 0, rotateX: -12, y: -8 }}
-              animate={{ opacity: 1, rotateX: 0, y: 0 }}
-              exit={{ opacity: 0, rotateX: -12, y: -8 }}
-              transition={{ duration: 0.18 }}
-              style={{ transformStyle: 'preserve-3d' }}
-              sx={{ position: 'relative', bgcolor: 'background.paper', borderRadius: 3, boxShadow: 6, p: 3 }}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.15 }}
+              sx={{ position: 'relative', bgcolor: 'background.paper', borderRadius: 2, border: '1px solid', borderColor: 'divider', boxShadow: 3, p: 3 }}
             >
               {children}
             </Box>
@@ -318,11 +317,10 @@ export default function Header() {
         {isMobileMenuOpen && (
           <Box
             component={motion.div}
-            initial={{ opacity: 0, rotateX: -6, y: -20 }}
-            animate={{ opacity: 1, rotateX: 0, y: 0 }}
-            exit={{ opacity: 0, rotateX: -6, y: -20 }}
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            style={{ transformStyle: 'preserve-3d', perspective: 1200 }}
             sx={{ position: 'fixed', top: '88px', left: 0, right: 0, bottom: 0, bgcolor: 'background.default', overflowY: 'auto', display: { md: 'none' } }}
           >
             <Container maxWidth="xl" sx={{ py: 4 }}>

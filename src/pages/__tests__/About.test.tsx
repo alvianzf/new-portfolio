@@ -1,14 +1,7 @@
 import { screen } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import About from '../About';
 import { renderWithProviders } from '../../test-utils';
-
-// Mock components that might cause issues or are tested separately
-vi.mock('../../components/iso/IsoCard', () => ({
-  default: ({ children, className }: { children: React.ReactNode, className?: string }) => (
-    <div data-testid="iso-card" className={className}>{children}</div>
-  )
-}));
 
 describe('About Page', () => {
   it('renders the README header', () => {

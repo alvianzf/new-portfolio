@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 import IconButton from '@mui/material/IconButton';
 import { alpha } from '@mui/material/styles';
-import SectionReveal from './iso/SectionReveal';
+import Reveal from './ui/Reveal';
 
 const headingSx = {
   color: 'primary.main',
@@ -62,7 +62,7 @@ export default function Footer() {
       }}
     >
       <Container maxWidth="xl" sx={{ px: 3 }}>
-        <SectionReveal iso>
+        <Reveal>
         <Box
           sx={{
             display: 'grid',
@@ -211,7 +211,7 @@ export default function Footer() {
             </Box>
           </Box>
         </Box>
-        </SectionReveal>
+        </Reveal>
 
         <Box
           sx={{
