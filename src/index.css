@@ -183,6 +183,57 @@
     animation-play-state: paused;
   }
 
+  /* Background blob drift — slow, low-amplitude so it reads as ambient,
+     not distracting. Each blob gets its own duration/direction so they
+     don't move in lockstep. */
+  @keyframes blob-drift-1 {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    50% {
+      transform: translate(4%, 6%) scale(1.08);
+    }
+  }
+
+  @keyframes blob-drift-2 {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    50% {
+      transform: translate(-5%, 4%) scale(0.94);
+    }
+  }
+
+  @keyframes blob-drift-3 {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    50% {
+      transform: translate(3%, -5%) scale(1.05);
+    }
+  }
+
+  .animate-blob-1 {
+    animation: blob-drift-1 22s ease-in-out infinite;
+  }
+  .animate-blob-2 {
+    animation: blob-drift-2 26s ease-in-out infinite;
+  }
+  .animate-blob-3 {
+    animation: blob-drift-3 30s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-blob-1,
+    .animate-blob-2,
+    .animate-blob-3 {
+      animation: none;
+    }
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

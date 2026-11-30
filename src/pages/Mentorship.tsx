@@ -11,6 +11,7 @@ import SEO from '../components/SEO';
 import { useTheme } from '../context/ThemeContext';
 import Card from '../components/ui/Card';
 import Reveal from '../components/ui/Reveal';
+import HeroAccent from '../components/ui/HeroAccent';
 
 export default function Mentorship() {
   const { theme } = useTheme();
@@ -88,7 +89,8 @@ export default function Mentorship() {
       />
 
       {/* Hero */}
-      <Container maxWidth="md" sx={{ pt: { xs: '7rem', md: '9rem' }, pb: { xs: 6, md: 8 } }}>
+      <Container maxWidth="md" sx={{ position: 'relative', pt: { xs: '7rem', md: '9rem' }, pb: { xs: 6, md: 8 } }}>
+        <HeroAccent variant="flame" sx={{ top: '1.5rem', right: '-3rem' }} />
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'primary.main', mb: 1.5 }}>
             <Flame size={16} />

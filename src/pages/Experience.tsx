@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import Card from '../components/ui/Card';
 import Reveal from '../components/ui/Reveal';
+import HeroAccent from '../components/ui/HeroAccent';
 import WorkMap from '../components/WorkMap';
 import { Briefcase, Code, Terminal, Copy, Check } from 'lucide-react';
 import SEO from '../components/SEO';
@@ -99,7 +100,8 @@ export default function Experience() {
         schema={experienceSchema}
       />
 
-      <Container maxWidth="md" sx={{ pt: { xs: '7rem', md: '9rem' }, pb: { xs: 6, md: 8 } }}>
+      <Container maxWidth="md" sx={{ position: 'relative', pt: { xs: '7rem', md: '9rem' }, pb: { xs: 6, md: 8 } }}>
+        <HeroAccent variant="timeline" sx={{ top: '2rem', right: '-3rem' }} />
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <Typography sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5 }}>
             Career Timeline

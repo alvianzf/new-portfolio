@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import Card from '../components/ui/Card';
 import Reveal from '../components/ui/Reveal';
+import HeroAccent from '../components/ui/HeroAccent';
 import SEO from '../components/SEO';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -203,7 +204,8 @@ async function generateSitemap() {
         keywords={["About Me", "Documentation", "README", "Software Engineer Portfolio"]}
       />
 
-      <Container maxWidth="md" sx={{ px: 3 }}>
+      <Container maxWidth="md" sx={{ position: 'relative', px: 3 }}>
+        <HeroAccent variant="brackets" sx={{ top: '2rem', right: '-3rem' }} />
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <Box sx={{ pt: { xs: '7rem', md: '9rem' }, pb: { xs: 6, md: 8 } }}>

@@ -20,6 +20,7 @@ export default function BackgroundBlobs() {
       }}
     >
       <Box
+        className="animate-blob-1"
         sx={{
           position: 'absolute',
           top: '-8%',
@@ -33,6 +34,7 @@ export default function BackgroundBlobs() {
         }}
       />
       <Box
+        className="animate-blob-2"
         sx={{
           position: 'absolute',
           top: '18%',
@@ -46,6 +48,7 @@ export default function BackgroundBlobs() {
         }}
       />
       <Box
+        className="animate-blob-3"
         sx={{
           position: 'absolute',
           bottom: '-6%',
