@@ -18,6 +18,8 @@ import HeroAccent from '../../components/ui/HeroAccent';
 import SEO from '../../components/SEO';
 import { fetchHandbook, type HandbookChapter, type HandbookBlock } from '../../lib/handbookApi';
 import SchemaDiagram from '../../components/learn/SchemaDiagram';
+import HandbookExercise from '../../components/learn/HandbookExercise';
+import { findExercise } from '../../data/handbookExercises';
 
 const PDF_PATH = '/revoshop-database-handbook.pdf';
 
@@ -172,6 +174,7 @@ export default function LearnPostgresHandbook() {
   }, [chapters]);
 
   const active = chapters?.[selected];
+  const exercise = active ? findExercise(active.number) : undefined;
 
   const schema = {
     '@context': 'https://schema.org',
@@ -313,6 +316,12 @@ export default function LearnPostgresHandbook() {
               </Card>
             </Grid>
           </Grid>
+        )}
+
+        {!loadError && chapters && exercise && (
+          <Box sx={{ mt: 3 }}>
+            <HandbookExercise key={exercise.chapter} exercise={exercise} />
+          </Box>
         )}
       </Container>
     </Box>

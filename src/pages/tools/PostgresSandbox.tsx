@@ -11,7 +11,7 @@ const MAX_DISPLAY_ROWS = 500;
 
 type BootStatus = 'booting' | 'ready' | 'error';
 
-type Outcome =
+export type Outcome =
   | { kind: 'results'; results: Results[]; ms: number }
   | { kind: 'error'; message: string; ms: number };
 
@@ -145,14 +145,31 @@ function StatementResult({ result, index }: { result: Results; index: number }) 
 export interface PostgresSandboxToolProps {
   /** When provided/changed, this SQL is loaded into the editor (e.g. from the DBML designer). */
   initialSql?: string;
+  /** Override the schema/data the sandbox boots with (defaults to the generic departments/employees demo). */
+  seedSql?: string;
+  /** Override the sidebar's clickable example queries. */
+  exampleQueries?: { label: string; sql: string }[];
+  /** Fires with a live db handle once (re-)booted — lets a caller run its own queries against the same database (e.g. to check an exercise answer). */
+  onReady?: (db: PGlite) => void;
+  /** Fires after every run() with the query that ran and its outcome. */
+  onResult?: (sql: string, outcome: Outcome) => void;
 }
 
-export function PostgresSandboxTool({ initialSql }: PostgresSandboxToolProps) {
+export function PostgresSandboxTool({ initialSql, seedSql, exampleQueries, onReady, onResult }: PostgresSandboxToolProps) {
   const dbRef = useRef<PGlite | null>(null);
   const genRef = useRef(0);
+  // "Latest ref" pattern: a caller passing an inline/unstable onReady or
+  // onResult closure must never be able to change bootDb's identity (it
+  // would re-trigger the boot effect — closing and recreating the whole
+  // in-memory database — every time that closure's identity changes, which
+  // for an inline arrow function is every render of the caller).
+  const onReadyRef = useRef(onReady);
+  const onResultRef = useRef(onResult);
+  onReadyRef.current = onReady;
+  onResultRef.current = onResult;
   const [boot, setBoot] = useState<BootStatus>('booting');
   const [bootError, setBootError] = useState('');
-  const [sql, setSql] = useState(DEFAULT_QUERY);
+  const [sql, setSql] = useState(initialSql ?? DEFAULT_QUERY);
   const [running, setRunning] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -177,13 +194,14 @@ export function PostgresSandboxTool({ initialSql }: PostgresSandboxToolProps) {
     try {
       const { PGlite } = await import('@electric-sql/pglite');
       const db = new PGlite(); // in-memory: gone when the tab closes, like your motivation
-      await db.exec(SEED_SQL);
+      await db.exec(seedSql ?? SEED_SQL);
       if (gen !== genRef.current) {
         db.close();
         return;
       }
       dbRef.current = db;
       setBoot('ready');
+      onReadyRef.current?.(db);
       try {
         setTables(await listTables(db));
       } catch {
@@ -195,7 +213,7 @@ export function PostgresSandboxTool({ initialSql }: PostgresSandboxToolProps) {
         setBoot('error');
       }
     }
-  }, []);
+  }, [seedSql]);
 
   useEffect(() => {
     bootDb();
@@ -218,17 +236,21 @@ export function PostgresSandboxTool({ initialSql }: PostgresSandboxToolProps) {
     const t0 = performance.now();
     try {
       const results = await db.exec(query);
-      setOutcome({ kind: 'results', results, ms: performance.now() - t0 });
+      const outcome: Outcome = { kind: 'results', results, ms: performance.now() - t0 };
+      setOutcome(outcome);
+      onResultRef.current?.(query, outcome);
       setHistory((h) => [
         { sql: query, ok: true, at: new Date().toLocaleTimeString() },
         ...h,
       ].slice(0, 50));
     } catch (err) {
-      setOutcome({
+      const outcome: Outcome = {
         kind: 'error',
         message: err instanceof Error ? err.message : String(err),
         ms: performance.now() - t0,
-      });
+      };
+      setOutcome(outcome);
+      onResultRef.current?.(query, outcome);
       setHistory((h) => [
         { sql: query, ok: false, at: new Date().toLocaleTimeString() },
         ...h,
@@ -450,7 +472,7 @@ export function PostgresSandboxTool({ initialSql }: PostgresSandboxToolProps) {
             Queries you can pretend you wrote
           </Typography>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            {EXAMPLE_QUERIES.map((ex) => (
+            {(exampleQueries ?? EXAMPLE_QUERIES).map((ex) => (
               <Chip
                 key={ex.label}
                 label={ex.label}
