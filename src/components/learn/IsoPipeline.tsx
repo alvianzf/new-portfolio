@@ -8,12 +8,15 @@ import { alpha } from '@mui/material/styles';
 import { Play, Pause, ArrowRight } from 'lucide-react';
 import Card from '../ui/Card';
 import IsoCube from './IsoCube';
+import CodeBlock from './CodeBlock';
 
 export interface PipelineStage {
   id: string;
   label: string;
   description: string;
   color: string;
+  code?: string;
+  codeLang?: string;
 }
 
 interface IsoPipelineProps {
@@ -110,7 +113,8 @@ export default function IsoPipeline({ title, subtitle, stages }: IsoPipelineProp
         }}
       >
         <Typography sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5 }}>{active.label}</Typography>
-        <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.7 }}>{active.description}</Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.7, mb: active.code ? 2 : 0 }}>{active.description}</Typography>
+        {active.code && <CodeBlock code={active.code} language={active.codeLang ?? 'python'} />}
       </Box>
     </Card>
   );

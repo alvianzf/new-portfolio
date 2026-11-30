@@ -15,7 +15,7 @@ import Reveal from '../../components/ui/Reveal';
 import HeroAccent from '../../components/ui/HeroAccent';
 import IsoPipeline from '../../components/learn/IsoPipeline';
 import SEO from '../../components/SEO';
-import { INGESTION_STAGES, RETRIEVAL_STAGES, TURBO_STAGES, DATA_STORES, ROLE_ROUTING } from '../../data/graphragPipelines';
+import { INGESTION_STAGES, RETRIEVAL_STAGES, TURBO_STAGES, DATA_STORES, ROLE_ROUTING, TECH_STACK } from '../../data/graphragPipelines';
 
 const DECISIONS = [
   {
@@ -108,6 +108,22 @@ export default function LearnGraphRAG() {
               all a question actually needs. Which path a question takes is a runtime choice, not an architectural
               compromise.
             </Typography>
+          </Reveal>
+
+          <Reveal>
+            <Typography variant="h4" component="h2" sx={{ fontSize: { xs: '1.5rem', md: '1.75rem' }, fontWeight: 700, color: 'text.primary', mb: 2 }}>
+              The stack
+            </Typography>
+            <Grid container spacing={2}>
+              {TECH_STACK.map((s) => (
+                <Grid key={s.name} size={{ xs: 12, sm: 6 }}>
+                  <Card>
+                    <Typography sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5, fontSize: '0.9375rem' }}>{s.name}</Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.6 }}>{s.role}</Typography>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
           </Reveal>
 
           <Reveal>
