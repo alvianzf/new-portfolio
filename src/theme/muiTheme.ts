@@ -49,7 +49,7 @@ export function createAppTheme(appMode: AppThemeMode): Theme {
   const c = readCssVars();
   const isCyberpunk = appMode === 'cyberpunk';
   const muiMode = appMode === 'light' ? 'light' : 'dark';
-  const radius = isCyberpunk ? 0 : 16;
+  const radius = isCyberpunk ? 0 : 8;
 
   return createTheme({
     custom: { isCyberpunk },
