@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Github, Linkedin, ChevronDown, FileJson, Receipt, CloudRain, MessageSquareWarning, CheckCircle2, Menu, X, Terminal, Coins, AreaChart, Sparkles, Ban, Database as DatabaseIcon } from 'lucide-react';
+import { Github, Linkedin, ChevronDown, FileJson, Receipt, CloudRain, MessageSquareWarning, CheckCircle2, Menu, X, Terminal, Coins, AreaChart, Sparkles, Ban, Database as DatabaseIcon, Newspaper, GraduationCap } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMedium } from '@fortawesome/free-brands-svg-icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Container, Box, Stack, Button, IconButton, Tooltip, Typography } from '@mui/material';
 import { alpha, useTheme } from '@mui/material/styles';
 
-const NAV_ITEMS = ['Home', 'Experience', 'Blog', 'Mentorship', 'About'];
+const NAV_ITEMS = ['Home', 'Experience', 'Mentorship', 'About'];
 
 interface MenuItemDef {
   title: string;
@@ -27,6 +27,11 @@ const emojiIcon = (emoji: string, faClass?: string) => (
     {emoji}
   </Box>
 );
+
+const RESOURCES_ITEMS: MenuItemDef[] = [
+  { title: 'Blog', desc: 'Writing on engineering, hiring, and mentorship', to: '/blog', color: '#990000', icon: <Newspaper size={20} /> },
+  { title: 'Learn', desc: 'Interactive deep dives into real systems I\'ve built', to: '/learn', color: '#2563eb', icon: <GraduationCap size={20} /> },
+];
 
 const GAMES_SECTIONS: { heading: string; items: MenuItemDef[] }[] = [
   {
@@ -205,6 +210,7 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isToolsOpen, setIsToolsOpen] = useState(false);
   const [isGamesOpen, setIsGamesOpen] = useState(false);
+  const [isResourcesOpen, setIsResourcesOpen] = useState(false);
   const location = useLocation();
   const theme = useTheme();
 
@@ -253,6 +259,12 @@ export default function Header() {
                 {item}
               </Box>
             ))}
+
+            <HoverDropdown label="Resources" align="center" width={300}>
+              <Stack spacing={1}>
+                {RESOURCES_ITEMS.map((item) => <MegaMenuItem key={item.title} item={item} />)}
+              </Stack>
+            </HoverDropdown>
 
             <HoverDropdown label="Games" align="center" width={600}>
               <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}>
@@ -347,6 +359,26 @@ export default function Header() {
                       {item}
                     </Box>
                   ))}
+
+                  <Stack spacing={2}>
+                    <Box
+                      component="button"
+                      onClick={() => setIsResourcesOpen(!isResourcesOpen)}
+                      sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '1.5rem', fontWeight: 700, color: 'text.primary', bgcolor: 'transparent', border: 0, p: 0, cursor: 'pointer', fontFamily: 'inherit' }}
+                    >
+                      <span>Resources</span>
+                      <motion.div animate={{ rotate: isResourcesOpen ? 180 : 0 }}><ChevronDown size={24} /></motion.div>
+                    </Box>
+                    <AnimatePresence>
+                      {isResourcesOpen && (
+                        <Box component={motion.div} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} sx={{ overflow: 'hidden', pl: 2, borderLeft: 2, borderColor: 'divider' }}>
+                          <Stack spacing={2} sx={{ pt: 1 }}>
+                            {RESOURCES_ITEMS.map((item) => <MobileMenuLink key={item.title} item={item} />)}
+                          </Stack>
+                        </Box>
+                      )}
+                    </AnimatePresence>
+                  </Stack>
 
                   <Stack spacing={2}>
                     <Box

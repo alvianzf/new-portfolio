@@ -1,0 +1,116 @@
+import { motion } from 'framer-motion';
+import Box from '@mui/material/Box';
+import Container from '@mui/material/Container';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { Network } from 'lucide-react';
+import Card from '../../components/ui/Card';
+import Reveal from '../../components/ui/Reveal';
+import HeroAccent from '../../components/ui/HeroAccent';
+import IsoPipeline from '../../components/learn/IsoPipeline';
+import SEO from '../../components/SEO';
+import { INGESTION_STAGES, RETRIEVAL_STAGES } from '../../data/graphragPipelines';
+
+const DECISIONS = [
+  {
+    title: 'Two stores, on purpose',
+    body: "The graph store and the vector store both hold the same chunks. That duplication looks wasteful until you need one query path that never touches the graph at all — the vector mirror exists specifically so the fast path doesn't pay graph-traversal latency for a question that never needed multi-hop reasoning.",
+  },
+  {
+    title: 'A trust grade is a sort order, not a gate',
+    body: 'Every retrieval path accepts a minimum-grade parameter — and every one of them uses it only to order results, never to exclude a low-grade chunk from being retrieved at all. A document being less trustworthy is a reason to rank it lower, not a reason to pretend it does not exist.',
+  },
+  {
+    title: 'Seed wide before you narrow',
+    body: 'An early version of the deep-research path seeded narrowly and judged relevance immediately at each hop — which compounded into narrowing onto one or two documents well before traversal was actually done. The fix was a deliberately wide first-stage seed, capped per document, before any hop-by-hop judging begins.',
+  },
+  {
+    title: 'One retry, then cut — never ship a flagged guess',
+    body: 'When the fact-checking pass flags part of an answer as unsupported, the system gets exactly one bounded rewrite attempt. Whatever still fails after that is removed from the final text outright. The alternative — shipping the claim next to a disclaimer — was considered and rejected.',
+  },
+];
+
+export default function LearnGraphRAG() {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'GraphRAG: Dual-Path Knowledge Retrieval',
+    description:
+      'An interactive walkthrough of a production GraphRAG architecture: dual-store ingestion, fast vector lookup, multi-hop graph traversal, and an independent fact-checking pass.',
+  };
+
+  return (
+    <Box sx={{ minHeight: '100vh' }}>
+      <SEO
+        title="GraphRAG: Dual-Path Knowledge Retrieval — Learn"
+        description="An interactive, isometric walkthrough of a production GraphRAG system: ingestion, dual-store retrieval, and automated fact-checking."
+        keywords={['GraphRAG', 'Retrieval Augmented Generation', 'Neo4j', 'pgvector', 'LLM architecture']}
+        schema={schema}
+      />
+
+      <Container maxWidth="md" sx={{ position: 'relative', pt: { xs: '7rem', md: '9rem' }, pb: { xs: 6, md: 8 } }}>
+        <HeroAccent variant="timeline" sx={{ top: '1.5rem', right: '-3rem' }} />
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'primary.main', mb: 1.5 }}>
+            <Network size={16} />
+            <Typography sx={{ fontWeight: 700, fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              Learn · System Design
+            </Typography>
+          </Stack>
+          <Typography variant="h1" sx={{ fontSize: { xs: '2.25rem', md: '3rem' }, fontWeight: 800, color: 'text.primary', lineHeight: 1.15, mb: 3 }}>
+            GraphRAG: <Box component="span" sx={{ color: 'primary.main' }}>Dual-Path</Box> Knowledge Retrieval
+          </Typography>
+          <Typography sx={{ fontSize: '1.0625rem', color: 'text.secondary', lineHeight: 1.7, maxWidth: '38rem' }}>
+            A walkthrough of a real GraphRAG architecture I built and operate in production — generalized here, with
+            the product name and any identifying detail removed. Click through each stage below; the diagram and the
+            explanation stay in sync.
+          </Typography>
+        </motion.div>
+      </Container>
+
+      <Container maxWidth="md" sx={{ px: 3, pb: { xs: 8, md: 10 } }}>
+        <Stack spacing={{ xs: 6, md: 8 }}>
+          <Reveal>
+            <Typography sx={{ fontSize: '1.0625rem', color: 'text.secondary', lineHeight: 1.8 }}>
+              GraphRAG means grounding an LLM's answers in a knowledge graph instead of — or alongside — plain vector
+              search. The system below keeps <strong>both</strong>: every document is written into a graph store for
+              deep, multi-hop reasoning, and mirrored into a vector store for a cheap, single-hop lookup when that's
+              all a question actually needs. Which path a question takes is a runtime choice, not an architectural
+              compromise.
+            </Typography>
+          </Reveal>
+
+          <Reveal>
+            <IsoPipeline
+              title="Ingestion"
+              subtitle="How a document becomes queryable — click a stage, or press play."
+              stages={INGESTION_STAGES}
+            />
+          </Reveal>
+
+          <Reveal>
+            <IsoPipeline
+              title="Retrieval & Reasoning"
+              subtitle="How a question becomes a cited, fact-checked answer."
+              stages={RETRIEVAL_STAGES}
+            />
+          </Reveal>
+
+          <Reveal>
+            <Typography variant="h4" component="h2" sx={{ fontSize: { xs: '1.5rem', md: '1.75rem' }, fontWeight: 700, color: 'text.primary', mb: 3 }}>
+              Design decisions worth knowing
+            </Typography>
+            <Stack spacing={2}>
+              {DECISIONS.map((d) => (
+                <Card key={d.title}>
+                  <Typography sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5 }}>{d.title}</Typography>
+                  <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.7 }}>{d.body}</Typography>
+                </Card>
+              ))}
+            </Stack>
+          </Reveal>
+        </Stack>
+      </Container>
+    </Box>
+  );
+}

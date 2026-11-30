@@ -8,6 +8,9 @@ import Experience from './pages/Experience';
 import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
 import Mentorship from './pages/Mentorship';
+import Learn from './pages/learn/Learn';
+import LearnGraphRAG from './pages/learn/LearnGraphRAG';
+import LearnPostgresHandbook from './pages/learn/LearnPostgresHandbook';
 import ThemeToggle from './components/ThemeToggle';
 import { ThemeProvider } from './context/ThemeContext';
 import MuiThemeBridge from './theme/MuiThemeBridge';
@@ -49,6 +52,9 @@ function App() {
                   <Route path="/blog" element={<Blog />} />
                   <Route path="/blog/:postId" element={<BlogPost />} />
                   <Route path="/mentorship" element={<Mentorship />} />
+                  <Route path="/learn" element={<Learn />} />
+                  <Route path="/learn/graphrag" element={<LearnGraphRAG />} />
+                  <Route path="/learn/postgresql-handbook" element={<LearnPostgresHandbook />} />
                   <Route path="/games/bug-squash" element={<BugSquash />} />
                   <Route path="/games/quick-sync" element={<QuickSync />} />
                   <Route path="/games/elusive-deploy" element={<ElusiveDeploy />} />

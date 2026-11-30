@@ -137,6 +137,7 @@ export default function Footer() {
               <li><Link component={RouterLink} to="/" sx={linkSx}>Home</Link></li>
               <li><Link component={RouterLink} to="/experience" sx={linkSx}>Experience</Link></li>
               <li><Link component={RouterLink} to="/blog" sx={linkSx}>Blog</Link></li>
+              <li><Link component={RouterLink} to="/learn" sx={linkSx}>Learn</Link></li>
               <li><Link component={RouterLink} to="/mentorship" sx={linkSx}>Mentorship</Link></li>
               <li><Link component={RouterLink} to="/about" sx={linkSx}>About</Link></li>
               <Box
