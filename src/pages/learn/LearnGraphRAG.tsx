@@ -1,7 +1,13 @@
 import { motion } from 'framer-motion';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
+import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { Network } from 'lucide-react';
 import Card from '../../components/ui/Card';
@@ -9,7 +15,7 @@ import Reveal from '../../components/ui/Reveal';
 import HeroAccent from '../../components/ui/HeroAccent';
 import IsoPipeline from '../../components/learn/IsoPipeline';
 import SEO from '../../components/SEO';
-import { INGESTION_STAGES, RETRIEVAL_STAGES } from '../../data/graphragPipelines';
+import { INGESTION_STAGES, RETRIEVAL_STAGES, TURBO_STAGES, DATA_STORES, ROLE_ROUTING } from '../../data/graphragPipelines';
 
 const DECISIONS = [
   {
@@ -27,6 +33,22 @@ const DECISIONS = [
   {
     title: 'One retry, then cut — never ship a flagged guess',
     body: 'When the fact-checking pass flags part of an answer as unsupported, the system gets exactly one bounded rewrite attempt. Whatever still fails after that is removed from the final text outright. The alternative — shipping the claim next to a disclaimer — was considered and rejected.',
+  },
+  {
+    title: 'A hedge and a hallucination are not the same risk',
+    body: 'The fact-checking pass flags each sentence as either a factual claim or "meta-commentary" — a sentence describing the evidence itself ("nothing in the knowledge base addresses this") rather than asserting a fact. Meta-commentary passes regardless of citations, because a statement about the evidence cannot itself be a hallucinated claim. Without this split, the model hedging over sparse coverage was flagged exactly like a real fabrication — same risk bucket for two very different problems.',
+  },
+  {
+    title: 'Two citation renderers for two destinations',
+    body: 'An answer rendered live in a chat thread gets inline chips showing each source\'s own title, resolved client-side against the sources actually returned for that turn. An answer saved as a finished document gets numbered superscripts baked into the HTML at save time, with a reference list appended — the live-chat renderer assumes a `sources` array sits next to the text forever; a saved document has to be self-contained the moment it is written.',
+  },
+  {
+    title: '"Searched" and "cited" are different questions',
+    body: 'Every retrieval path reports two separate lists: everything the pipeline looked at and kept, and the subset the final answer actually cited. Collapsing these into one list answers neither question well — "what did it even consider" and "what does this answer rest on" matter to different people at different moments.',
+  },
+  {
+    title: 'An evaluated alternative, kept out of production on purpose',
+    body: 'A second architecture exists in shadow mode: instead of a fixed seed-then-traverse pipeline, the model gets real search tools and decides turn by turn whether it has enough evidence, with a cheap model running the search/decide loop and only the final write paying for the expensive one. It is evaluated against a held-out question set but not wired into the live path — the fixed pipeline stays the default "until a real shadow-mode evaluation shows this path matches or beats it," by the module\'s own rule, not a vague someday.',
   },
 ];
 
@@ -81,6 +103,27 @@ export default function LearnGraphRAG() {
           </Reveal>
 
           <Reveal>
+            <Typography variant="h4" component="h2" sx={{ fontSize: { xs: '1.5rem', md: '1.75rem' }, fontWeight: 700, color: 'text.primary', mb: 1 }}>
+              Three data stores, one truth
+            </Typography>
+            <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary', lineHeight: 1.7, mb: 3 }}>
+              Nothing here is one database with three tables — it's three different storage engines, each earning
+              its place for a reason the others can't cover.
+            </Typography>
+            <Grid container spacing={2}>
+              {DATA_STORES.map((s) => (
+                <Grid key={s.name} size={{ xs: 12 }}>
+                  <Card>
+                    <Typography sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5 }}>{s.name}</Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.7, mb: 1 }}>{s.role}</Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.7, fontStyle: 'italic' }}>{s.why}</Typography>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          </Reveal>
+
+          <Reveal>
             <IsoPipeline
               title="Ingestion"
               subtitle="How a document becomes queryable — click a stage, or press play."
@@ -91,9 +134,50 @@ export default function LearnGraphRAG() {
           <Reveal>
             <IsoPipeline
               title="Retrieval & Reasoning"
-              subtitle="How a question becomes a cited, fact-checked answer."
+              subtitle="How a question becomes a cited, fact-checked answer — the default path."
               stages={RETRIEVAL_STAGES}
             />
+          </Reveal>
+
+          <Reveal>
+            <IsoPipeline
+              title="Turbo Mode"
+              subtitle="An opt-in third path that inverts the order entirely: draft first, retrieve to verify."
+              stages={TURBO_STAGES}
+            />
+          </Reveal>
+
+          <Reveal>
+            <Typography variant="h4" component="h2" sx={{ fontSize: { xs: '1.5rem', md: '1.75rem' }, fontWeight: 700, color: 'text.primary', mb: 1 }}>
+              Six roles, two cost tiers
+            </Typography>
+            <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary', lineHeight: 1.7, mb: 3 }}>
+              Every AI call in the system is made on behalf of a named role, not a hardcoded model string — and
+              each role is deliberately routed to a model tier based on how much its output quality matters versus
+              how often it runs.
+            </Typography>
+            <Card>
+              <Box sx={{ overflowX: 'auto' }}>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary' }}>Role</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary' }}>Model tier</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary' }}>Why</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {ROLE_ROUTING.map((r) => (
+                      <TableRow key={r.role}>
+                        <TableCell sx={{ fontWeight: 600, color: 'text.primary', whiteSpace: 'nowrap' }}>{r.role}</TableCell>
+                        <TableCell sx={{ color: 'primary.main', whiteSpace: 'nowrap' }}>{r.tier}</TableCell>
+                        <TableCell sx={{ color: 'text.secondary' }}>{r.why}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Box>
+            </Card>
           </Reveal>
 
           <Reveal>

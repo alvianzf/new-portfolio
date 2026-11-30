@@ -10,33 +10,91 @@ import { Database, Download, BookOpen } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import HeroAccent from '../../components/ui/HeroAccent';
 import SEO from '../../components/SEO';
-import { fetchHandbook, type HandbookChapter } from '../../lib/handbookApi';
+import { fetchHandbook, type HandbookChapter, type HandbookBlock } from '../../lib/handbookApi';
 
 const PDF_PATH = '/revoshop-database-handbook.pdf';
 
-function Paragraph({ text }: { text: string }) {
-  const isLabel = text.length < 42 && text === text.toUpperCase() && /[A-Z]/.test(text);
-  if (isLabel) {
-    return (
-      <Typography
-        sx={{
-          mt: 2.5,
-          mb: 1,
-          fontSize: '0.75rem',
-          fontWeight: 700,
-          letterSpacing: '0.06em',
-          color: 'primary.main',
-        }}
-      >
-        {text}
-      </Typography>
-    );
+function Block({ block }: { block: HandbookBlock }) {
+  switch (block.type) {
+    case 'label':
+      return (
+        <Typography
+          sx={{ mt: 3, mb: 1, fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.06em', color: 'primary.main' }}
+        >
+          {block.text}
+        </Typography>
+      );
+    case 'code':
+      return (
+        <Box
+          component="pre"
+          sx={{
+            m: 0,
+            mb: 2.5,
+            p: 2,
+            borderRadius: 1.5,
+            bgcolor: '#1a1a1a',
+            color: '#e5e5e5',
+            fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+            fontSize: '0.8125rem',
+            lineHeight: 1.7,
+            overflowX: 'auto',
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+          }}
+        >
+          {block.text}
+        </Box>
+      );
+    case 'error':
+      return (
+        <Box
+          component="pre"
+          sx={{
+            m: 0,
+            mb: 2.5,
+            p: 2,
+            borderRadius: 1.5,
+            bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(220, 38, 38, 0.1)' : '#fef2f2'),
+            borderLeft: '3px solid',
+            borderColor: '#dc2626',
+            color: 'text.primary',
+            fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+            fontSize: '0.8125rem',
+            lineHeight: 1.7,
+            overflowX: 'auto',
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+          }}
+        >
+          {block.text}
+        </Box>
+      );
+    case 'answer':
+      return (
+        <Box
+          sx={{
+            mb: 2.5,
+            p: 2,
+            borderRadius: 1.5,
+            bgcolor: 'action.hover',
+            border: '1px dashed',
+            borderColor: 'divider',
+          }}
+        >
+          <Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', lineHeight: 1.7, whiteSpace: 'pre-line' }}>
+            {block.text}
+          </Typography>
+        </Box>
+      );
+    case 'prose':
+    default:
+      return (
+        <Typography sx={{ mb: 2, fontSize: '0.9375rem', color: 'text.secondary', lineHeight: 1.8, whiteSpace: 'pre-line' }}>
+          {block.text}
+        </Typography>
+      );
   }
-  return (
-    <Typography sx={{ mb: 2, fontSize: '0.9375rem', color: 'text.secondary', lineHeight: 1.8, whiteSpace: 'pre-line' }}>
-      {text}
-    </Typography>
-  );
 }
 
 export default function LearnPostgresHandbook() {
@@ -67,7 +125,6 @@ export default function LearnPostgresHandbook() {
   }, [chapters]);
 
   const active = chapters?.[selected];
-  const paragraphs = active ? active.content.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean) : [];
 
   const schema = {
     '@context': 'https://schema.org',
@@ -190,7 +247,7 @@ export default function LearnPostgresHandbook() {
                       {active.title}
                     </Typography>
                     <Box sx={{ maxHeight: { xs: 480, md: 600 }, overflowY: 'auto', pr: 1 }}>
-                      {paragraphs.map((p, i) => <Paragraph key={i} text={p} />)}
+                      {active.blocks.map((b, i) => <Block key={i} block={b} />)}
                     </Box>
                   </>
                 )}

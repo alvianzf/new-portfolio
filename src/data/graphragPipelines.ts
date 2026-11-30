@@ -57,6 +57,37 @@ export const INGESTION_STAGES: PipelineStage[] = [
   },
 ];
 
+export const TURBO_STAGES: PipelineStage[] = [
+  {
+    id: 'titles',
+    label: 'List Titles Only',
+    color: '#64748b',
+    description:
+      'An opt-in third mode inverts the whole order: every other mode retrieves first, then grounds an answer in what it found. Turbo starts from document titles only — no content, no embeddings — filtered by the same access rules as everything else, but deliberately not trust-graded: a bare title has nothing to grade in the first place.',
+  },
+  {
+    id: 'draft',
+    label: 'Draft Blind',
+    color: '#b45309',
+    description:
+      "The model drafts an answer from general knowledge, given only those titles as light context — explicitly told it has not read the documents. The draft is forbidden from using citation markers at all: nothing has been retrieved yet, so any citation would be fabricated by construction.",
+  },
+  {
+    id: 'verify',
+    label: 'Verify After the Fact',
+    color: '#1d4ed8',
+    description:
+      'Only after the draft exists does a real search run — the fast vector-plus-keyword lookup, using the draft text itself as the query. This is the inversion: verification happens after the claim, not before it.',
+  },
+  {
+    id: 'disclose',
+    label: 'Disclose, Never Delete',
+    color: '#be185d',
+    description:
+      "The same independent fact-checking pass runs against the fresh evidence, but its output is treated completely differently here: nothing gets stripped. Turbo's whole point is a fast answer that may go beyond the knowledge base — verification exists to disclose what is and isn't confirmed, not to cut the answer down to only what matches.",
+  },
+];
+
 export const RETRIEVAL_STAGES: PipelineStage[] = [
   {
     id: 'question',
@@ -107,4 +138,43 @@ export const RETRIEVAL_STAGES: PipelineStage[] = [
     description:
       "Any sentence that failed the check gets one bounded retry — rewritten and re-verified — and whatever still doesn't hold up after that is cut from the final text entirely. An unsupported claim never ships in the answer alongside a warning; it's simply removed.",
   },
+];
+
+export interface DataStore {
+  name: string;
+  role: string;
+  why: string;
+}
+
+export const DATA_STORES: DataStore[] = [
+  {
+    name: 'Relational store',
+    role: 'Accounts, settings, access grants — everything every part of the system needs regardless of which knowledge-base document it touches.',
+    why: "Split by database schema per tenant, not by a tenant-id column on shared tables. A query that never explicitly switches schema simply cannot see another tenant's rows — enforced by the database itself, not by an application-level WHERE clause a missing filter could silently defeat. This was a direct response to a real cross-tenant data leak in an earlier design.",
+  },
+  {
+    name: 'Graph store',
+    role: 'The knowledge-base graph: documents, chunks, and the typed entities/relationships extracted from them at ingest time.',
+    why: 'The substrate for deep multi-hop reasoning — a question can be answered by walking from one entity to a related one several hops away, something a single similarity search cannot express. Also backs an admin-facing graph view of the whole knowledge base.',
+  },
+  {
+    name: 'Vector store',
+    role: 'A duplicate of every chunk the graph store already has — same id, text, embedding, trust grade — written immediately after the graph write, not derived from it later.',
+    why: "The duplication is the entire point: a fast lookup can hit this store alone and skip the graph store's traversal latency completely, rather than adding latency by querying the graph with a shortcut. Two stores, one piece of truth.",
+  },
+];
+
+export interface RoleRoute {
+  role: string;
+  tier: string;
+  why: string;
+}
+
+export const ROLE_ROUTING: RoleRoute[] = [
+  { role: 'Reasoner', tier: 'Highest-quality model', why: "The final, user-facing answer — quality matters most, it's the one thing a user actually reads." },
+  { role: 'Checker', tier: 'High-quality model', why: 'LLM-as-judge anti-hallucination pass — needs real judgment, but runs once per answer (batched), not once per passage.' },
+  { role: 'Reader', tier: 'High-quality model', why: 'Per-source summary and trust grade at ingest time — same quality-sensitive, low-volume reasoning as the Checker.' },
+  { role: 'Graph Builder', tier: 'Fast, low-cost model', why: 'Per-passage entity extraction, fanned out across every passage of every document — speed and cost matter more than peak quality here.' },
+  { role: 'Answer Engine', tier: 'Fast, low-cost model', why: 'Per-hop relevance judging during graph traversal, also fanned out across many candidates per question — same reasoning as Graph Builder.' },
+  { role: 'Embedder', tier: 'Dedicated embeddings model', why: 'Always pinned to whichever provider actually serves embeddings — the chat-model provider toggle does not apply here, since not every provider offers an embeddings API at all.' },
 ];

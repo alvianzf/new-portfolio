@@ -1,10 +1,17 @@
+export type HandbookBlockType = 'prose' | 'code' | 'error' | 'answer' | 'label';
+
+export interface HandbookBlock {
+  type: HandbookBlockType;
+  text: string;
+}
+
 export interface HandbookChapter {
   part: string;
   number: string;
   title: string;
   startPage: number;
   endPage: number;
-  content: string;
+  blocks: HandbookBlock[];
 }
 
 let cache: Promise<HandbookChapter[]> | null = null;
