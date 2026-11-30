@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
@@ -143,6 +143,7 @@ export default function LearnPostgresHandbook() {
   const [chapters, setChapters] = useState<HandbookChapter[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [selected, setSelected] = useState(0);
+  const readerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -151,6 +152,10 @@ export default function LearnPostgresHandbook() {
       .catch(() => { if (!cancelled) setLoadError(true); });
     return () => { cancelled = true; };
   }, []);
+
+  useEffect(() => {
+    readerRef.current?.scrollTo(0, 0);
+  }, [selected]);
 
   const grouped = useMemo(() => {
     if (!chapters) return [];
@@ -300,7 +305,7 @@ export default function LearnPostgresHandbook() {
                         <SchemaDiagram />
                       </Box>
                     )}
-                    <Box sx={{ maxHeight: { xs: 480, md: 600 }, overflowY: 'auto', pr: 1 }}>
+                    <Box ref={readerRef} sx={{ maxHeight: { xs: 480, md: 600 }, overflowY: 'auto', pr: 1 }}>
                       {active.blocks.map((b, i) => <Block key={i} block={b} />)}
                     </Box>
                   </>
