@@ -24,6 +24,7 @@ import NotFound from './pages/NotFound';
 import Analytics from './components/Analytics';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import BackgroundBlobs from './components/ui/BackgroundBlobs';
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
           <Analytics />
           <ScrollToTop />
           <div className="min-h-screen relative transition-colors duration-300">
+            <BackgroundBlobs />
             <div className="fixed bottom-4 right-4 z-50">
               <ThemeToggle />
             </div>

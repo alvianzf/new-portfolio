@@ -119,7 +119,7 @@ export default function Home() {
               <Typography
                 sx={{ mt: 2.5, fontSize: { xs: '1.0625rem', md: '1.25rem' }, color: 'text.secondary', lineHeight: 1.6, maxWidth: '34rem' }}
               >
-                Software Engineer, Recruiter, &amp; Bootcamp Tech Instructor — bridging the gap between people and technology.
+                Software Engineer, Recruiter, &amp; Bootcamp Tech Instructor — bridging the gap between people and technology. Currently exploring AI &amp; LLM implementation.
               </Typography>
               <Stack direction="row" spacing={2} sx={{ mt: 4, flexWrap: 'wrap', rowGap: 2 }}>
                 <Button href="/experience" variant="contained" size="large" endIcon={<ArrowRight size={16} />} sx={{ px: 3, py: 1.25, borderRadius: 1.5, fontWeight: 600 }}>

@@ -180,7 +180,17 @@ function HoverDropdown({ label, align, width, children }: { label: string; align
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.15 }}
-              sx={{ position: 'relative', bgcolor: 'background.paper', borderRadius: 2, border: '1px solid', borderColor: 'divider', boxShadow: 3, p: 3 }}
+              sx={{
+                position: 'relative',
+                bgcolor: (theme) => alpha(theme.palette.background.paper, 0.85),
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
+                borderRadius: 2,
+                border: '1px solid',
+                borderColor: 'divider',
+                boxShadow: 3,
+                p: 3,
+              }}
             >
               {children}
             </Box>
