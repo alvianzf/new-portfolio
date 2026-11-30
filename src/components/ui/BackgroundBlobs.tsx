@@ -29,8 +29,8 @@ export default function BackgroundBlobs() {
           height: { xs: 260, md: 440 },
           borderRadius: '50%',
           background: 'var(--accent-primary)',
-          opacity: 0.1,
-          filter: 'blur(90px)',
+          opacity: 0.3,
+          filter: 'blur(70px)',
         }}
       />
       <Box
@@ -43,8 +43,8 @@ export default function BackgroundBlobs() {
           height: { xs: 280, md: 480 },
           borderRadius: '50%',
           background: 'var(--accent-secondary)',
-          opacity: 0.08,
-          filter: 'blur(100px)',
+          opacity: 0.26,
+          filter: 'blur(80px)',
         }}
       />
       <Box
@@ -57,8 +57,8 @@ export default function BackgroundBlobs() {
           height: { xs: 240, md: 400 },
           borderRadius: '50%',
           background: 'var(--accent-primary)',
-          opacity: 0.07,
-          filter: 'blur(90px)',
+          opacity: 0.22,
+          filter: 'blur(70px)',
         }}
       />
     </Box>

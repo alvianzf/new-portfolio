@@ -7,7 +7,7 @@ const PATHS: Record<Variant, React.ReactNode> = {
   // Experience: a dashed timeline with three stop nodes.
   timeline: (
     <>
-      <line x1="20" y1="100" x2="180" y2="100" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 6" />
+      <line x1="20" y1="100" x2="180" y2="100" stroke="currentColor" strokeWidth="2.5" strokeDasharray="4 6" />
       <circle cx="40" cy="100" r="5" fill="currentColor" />
       <circle cx="100" cy="100" r="5" fill="currentColor" />
       <circle cx="160" cy="100" r="5" fill="currentColor" />
@@ -19,15 +19,15 @@ const PATHS: Record<Variant, React.ReactNode> = {
       d="M100 24c18 28 34 44 34 68a34 34 0 11-68 0c0-11 4-20 11-28 1 13 9 19 9 19-5-19 3-40 14-59z"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="3"
       strokeLinejoin="round"
     />
   ),
   // About: terminal/code brackets, for the README page.
   brackets: (
     <>
-      <path d="M70 40 L30 100 L70 160" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M130 40 L170 100 L130 160" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M70 40 L30 100 L70 160" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M130 40 L170 100 L130 160" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
 };
@@ -50,10 +50,10 @@ export default function HeroAccent({ variant, sx }: HeroAccentProps) {
       aria-hidden
       sx={{
         position: 'absolute',
-        width: 160,
-        height: 160,
+        width: 180,
+        height: 180,
         color: 'primary.main',
-        opacity: 0.12,
+        opacity: 0.35,
         pointerEvents: 'none',
         display: { xs: 'none', md: 'block' },
         ...sx,
