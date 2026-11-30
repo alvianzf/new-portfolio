@@ -1,4 +1,4 @@
-export type HandbookBlockType = 'prose' | 'code' | 'error' | 'answer' | 'label';
+export type HandbookBlockType = 'prose' | 'code' | 'error' | 'answer' | 'label' | 'table';
 
 export interface HandbookBlock {
   type: HandbookBlockType;

@@ -6,11 +6,18 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import CircularProgress from '@mui/material/CircularProgress';
 import { Database, Download, BookOpen } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import HeroAccent from '../../components/ui/HeroAccent';
 import SEO from '../../components/SEO';
 import { fetchHandbook, type HandbookChapter, type HandbookBlock } from '../../lib/handbookApi';
+import SchemaDiagram from '../../components/learn/SchemaDiagram';
 
 const PDF_PATH = '/revoshop-database-handbook.pdf';
 
@@ -87,6 +94,41 @@ function Block({ block }: { block: HandbookBlock }) {
           </Typography>
         </Box>
       );
+    case 'table': {
+      let parsed: { headers: string[]; rows: string[][] } | null = null;
+      try {
+        parsed = JSON.parse(block.text);
+      } catch {
+        return null;
+      }
+      if (!parsed) return null;
+      return (
+        <Box sx={{ mb: 2.5, overflowX: 'auto', border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                {parsed.headers.map((h, i) => (
+                  <TableCell key={i} sx={{ fontWeight: 700, color: 'text.primary', fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>
+                    {h}
+                  </TableCell>
+                ))}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {parsed.rows.map((row, i) => (
+                <TableRow key={i}>
+                  {row.map((cell, j) => (
+                    <TableCell key={j} sx={{ color: 'text.secondary', fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>
+                      {cell}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Box>
+      );
+    }
     case 'prose':
     default:
       return (
@@ -184,7 +226,16 @@ export default function LearnPostgresHandbook() {
           </Card>
         )}
 
-        {!loadError && (
+        {!loadError && !chapters && (
+          <Card>
+            <Stack direction="row" alignItems="center" justifyContent="center" spacing={1.5} sx={{ py: 10 }}>
+              <CircularProgress size={22} thickness={4} />
+              <Typography sx={{ color: 'text.secondary' }}>Loading the handbook…</Typography>
+            </Stack>
+          </Card>
+        )}
+
+        {!loadError && chapters && (
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, md: 4 }}>
               <Card>
@@ -236,9 +287,7 @@ export default function LearnPostgresHandbook() {
 
             <Grid size={{ xs: 12, md: 8 }}>
               <Card>
-                {!active ? (
-                  <Typography sx={{ color: 'text.secondary' }}>Loading…</Typography>
-                ) : (
+                {active && (
                   <>
                     <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'primary.main', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.5 }}>
                       {active.part === 'Appendices' ? 'Appendix' : `Part ${active.part} · Chapter ${active.number}`}
@@ -246,6 +295,11 @@ export default function LearnPostgresHandbook() {
                     <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary', mb: 2.5 }}>
                       {active.title}
                     </Typography>
+                    {(active.number === '3' || active.number === 'A') && (
+                      <Box sx={{ mb: 2.5 }}>
+                        <SchemaDiagram />
+                      </Box>
+                    )}
                     <Box sx={{ maxHeight: { xs: 480, md: 600 }, overflowY: 'auto', pr: 1 }}>
                       {active.blocks.map((b, i) => <Block key={i} block={b} />)}
                     </Box>

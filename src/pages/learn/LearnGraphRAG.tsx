@@ -50,6 +50,14 @@ const DECISIONS = [
     title: 'An evaluated alternative, kept out of production on purpose',
     body: 'A second architecture exists in shadow mode: instead of a fixed seed-then-traverse pipeline, the model gets real search tools and decides turn by turn whether it has enough evidence, with a cheap model running the search/decide loop and only the final write paying for the expensive one. It is evaluated against a held-out question set but not wired into the live path — the fixed pipeline stays the default "until a real shadow-mode evaluation shows this path matches or beats it," by the module\'s own rule, not a vague someday.',
   },
+  {
+    title: 'A context-free question reuses the pipeline, not a copy of it',
+    body: "A separate, target-less Q&A surface — ask the knowledge base something with no specific record attached — runs the exact same retrieval pipeline against a neutral, empty context object, rather than a second implementation. Every \"nothing on file\" branch the main pipeline already handles correctly just does the right thing automatically; the only thing that actually changes is the answer prompt.",
+  },
+  {
+    title: 'A context-free answer needs its own prompt, not just less context',
+    body: 'Reusing the main answer prompt for the context-free surface produced client-consultation section headers and framing in a conversation that had no client to confirm anything with. The fix was a dedicated prompt for plain research-assistant prose — proof that "same pipeline, less input" is not the same decision as "same prompt, less input."',
+  },
 ];
 
 export default function LearnGraphRAG() {
@@ -99,6 +107,26 @@ export default function LearnGraphRAG() {
               deep, multi-hop reasoning, and mirrored into a vector store for a cheap, single-hop lookup when that's
               all a question actually needs. Which path a question takes is a runtime choice, not an architectural
               compromise.
+            </Typography>
+          </Reveal>
+
+          <Reveal>
+            <Typography variant="h4" component="h2" sx={{ fontSize: { xs: '1.5rem', md: '1.75rem' }, fontWeight: 700, color: 'text.primary', mb: 1 }}>
+              It's never just the question
+            </Typography>
+            <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary', lineHeight: 1.7, mb: 3 }}>
+              Every retrieval call runs against a context object assembled before anything else happens — not the raw
+              question text alone. For a question about a specific record, that means the record's own stored
+              fields split by kind (current state, history, recent activity, a catch-all bucket for anything
+              recorded before today's categories existed), the latest structured intake data, and the filenames of
+              anything already uploaded for it — each field stated explicitly even when empty ("none recorded")
+              rather than left out, specifically so the model downstream can tell "checked, nothing there" apart
+              from "never looked." A second, more expensive step then pulls the handful of chunks from that
+              record's own uploaded documents most relevant to <em>this specific question</em> — split out from the
+              cheap context assembly because it costs a real embedding call and needs to know the question first.
+              Multi-turn continuity is a deliberately simple stopgap on top of all this: the last several turns of
+              conversation get folded in as a text prefix before the question ever reaches retrieval, rather than
+              threaded through every function as its own parameter.
             </Typography>
           </Reveal>
 
