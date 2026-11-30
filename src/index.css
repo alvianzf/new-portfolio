@@ -183,53 +183,60 @@
     animation-play-state: paused;
   }
 
-  /* Background blob drift — slow, low-amplitude so it reads as ambient,
-     not distracting. Each blob gets its own duration/direction so they
-     don't move in lockstep. */
-  @keyframes blob-drift-1 {
+  /* Background particle float — three drift paths, assigned round-robin
+     to the particles in BackgroundParticles.tsx (each also gets its own
+     duration/delay inline) so none of them move in lockstep. Pixel-based
+     translation, not percentage — these are small shapes, not big blobs. */
+  @keyframes particle-float-1 {
     0%,
     100% {
-      transform: translate(0, 0) scale(1);
+      transform: translate(0, 0) rotate(0deg);
     }
     50% {
-      transform: translate(4%, 6%) scale(1.08);
+      transform: translate(14px, -18px) rotate(12deg);
     }
   }
 
-  @keyframes blob-drift-2 {
+  @keyframes particle-float-2 {
     0%,
     100% {
-      transform: translate(0, 0) scale(1);
+      transform: translate(0, 0) rotate(0deg);
     }
     50% {
-      transform: translate(-5%, 4%) scale(0.94);
+      transform: translate(-16px, 14px) rotate(-10deg);
     }
   }
 
-  @keyframes blob-drift-3 {
+  @keyframes particle-float-3 {
     0%,
     100% {
-      transform: translate(0, 0) scale(1);
+      transform: translate(0, 0) rotate(0deg);
     }
     50% {
-      transform: translate(3%, -5%) scale(1.05);
+      transform: translate(10px, 16px) rotate(8deg);
     }
   }
 
-  .animate-blob-1 {
-    animation: blob-drift-1 22s ease-in-out infinite;
+  .animate-particle-1 {
+    animation-name: particle-float-1;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
   }
-  .animate-blob-2 {
-    animation: blob-drift-2 26s ease-in-out infinite;
+  .animate-particle-2 {
+    animation-name: particle-float-2;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
   }
-  .animate-blob-3 {
-    animation: blob-drift-3 30s ease-in-out infinite;
+  .animate-particle-3 {
+    animation-name: particle-float-3;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .animate-blob-1,
-    .animate-blob-2,
-    .animate-blob-3 {
+    .animate-particle-1,
+    .animate-particle-2,
+    .animate-particle-3 {
       animation: none;
     }
   }
